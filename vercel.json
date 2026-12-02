@@ -5,7 +5,11 @@
     {"source": "/network",  "destination": "/network.html"},
     {"source": "/contact",  "destination": "/contact.html"},
     {"source": "/register", "destination": "/register.html"},
-    {"source": "/login",    "destination": "/login.html"}
+    {"source": "/login",    "destination": "/login.html"},
+    {"source": "/privacy",  "destination": "/privacy.html"},
+    {"source": "/admin",    "destination": "/admin.html"},
+    {"source": "/vendor",   "destination": "/vendor.html"},
+    {"source": "/client",   "destination": "/client.html"}
   ],
   "headers": [
     {

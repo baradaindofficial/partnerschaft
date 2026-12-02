@@ -483,7 +483,7 @@ tbody tr:hover td { background:var(--gray-50); }
 
 async function doSignOut() {
   await sb.auth.signOut();
-  window.location.href = 'login.html';
+  window.location.href = '/login';
 }
 // Sidebar toggle for mobile
 const st=document.getElementById('sidebarToggle');
@@ -612,12 +612,12 @@ const sb = window.supabase.createClient(_SUPABASE_URL, _SUPABASE_ANON);
 
 async function getUser(){ const {data:{user}}=await sb.auth.getUser(); return user; }
 
-async function requireAuth(to='/portal/login.html'){
+async function requireAuth(to='/login'){
   const u=await getUser(); if(!u){window.location.href=to;return null;} return u;
 }
 async function requireAdmin(){
   const u=await requireAuth(); if(!u)return null;
-  if(u.email!==ADMIN_EMAIL){window.location.href='/portal/login.html';return null;}
+  if(u.email!==ADMIN_EMAIL){window.location.href='/login';return null;}
   return u;
 }
 function fmt(d){ return d?new Date(d).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'—'; }
