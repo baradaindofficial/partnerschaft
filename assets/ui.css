@@ -57,3 +57,7 @@ nav .nav-cta-register,nav .nav-btn-out,nav .btn-cta,nav .nav-btn-fill{font-size:
 a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#0B5ED7!important}
 input:focus,select:focus,textarea:focus{border-color:#0B5ED7!important}
 /* Portal call-to-action keeps the brand red accent (see client/vendor .btn-cta) */
+
+/* Larger logos in dashboards and portal bars */
+.sidebar-logo img{height:52px!important;width:auto!important;padding:.4rem .7rem!important;border-radius:8px!important}
+.bar img{height:56px!important;width:auto!important}
