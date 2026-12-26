@@ -56,9 +56,4 @@ nav .nav-cta-register,nav .nav-btn-out,nav .btn-cta,nav .nav-btn-fill{font-size:
 .auth-brand{background:#0D183D!important}
 a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#0B5ED7!important}
 input:focus,select:focus,textarea:focus{border-color:#0B5ED7!important}
-
-/* Portal accents: blue instead of red (errors stay red) */
-.btn-cta{background:#0B5ED7!important;border-color:#0B5ED7!important;color:#fff!important;box-shadow:none!important}
-.btn-cta:hover{background:#0D183D!important;border-color:#0D183D!important}
-.sidebar-link.active{border-left-color:#0B5ED7!important}
-.step.active .step-circle{background:#0B5ED7!important;border-color:#0B5ED7!important}
+/* Portal call-to-action keeps the brand red accent (see client/vendor .btn-cta) */
