@@ -1108,6 +1108,7 @@ async function submitVendor() {
     const r = await api(payload);
     if (r.ok) {
       const vid = r.vendorId;
+      mirrorRegistration('vendor', payload, vid);
       // Upload files if present
       await uploadIfPresent('v-logo-file', vid, null, 'logo');
       await uploadIfPresent('v-gst-file',  vid, null, 'gst');
@@ -1180,6 +1181,7 @@ async function submitCompany() {
     const r = await api(payload);
     if (r.ok) {
       const cid = r.companyId;
+      mirrorRegistration('company', payload, cid);
       await uploadIfPresent('c-logo-file', null, cid, 'logo');
       document.getElementById('c-step-3').style.display = 'none';
       document.getElementById('cs3').className = 'step done';
@@ -1194,6 +1196,22 @@ async function submitCompany() {
     btn.disabled = false; btn.textContent = 'Submit Registration';
     showErr('c-err3', 'Network error. Please try again.');
   }
+}
+
+// ── Mirror to portal database + email alert (non-blocking; never affects registration) ──
+async function mirrorRegistration(kind, p, externalId) {
+  try {
+    const SB_URL = 'https://yweptajaixijlyrwdaem.supabase.co';
+    const SB_KEY = 'sb_publishable_165f2WtCBg_zM0GcxG__-w_I4ci7Jx-';
+    const rec = kind === 'vendor'
+      ? { name:p.name, organisation:p.businessName, mobile:p.mobile, state:p.state, city:p.city,
+          payload:{ designation:p.designation, pinCode:p.pinCode, natureOfService:p.natureOfService, preferredCompany:p.preferredCompany, category:p.category, zone:p.zone, turnover:p.turnover, yearsInBiz:p.yearsInBiz, teamSize:p.teamSize, website:p.website, description:p.description } }
+      : { name:p.contactName, organisation:p.companyName, mobile:p.mobile, state:p.state, city:p.city,
+          payload:{ designation:p.designation, industry:p.industry, region:p.region, website:p.website, vendorTypesNeeded:p.vendorTypesNeeded, procurementOpsSupport:p.procurementOpsSupport, annualSpend:p.annualSpend, noOfQueries:p.noOfQueries, description:p.description } };
+    rec.kind = kind; rec.email = p.email; rec.external_id = externalId || null;
+    fetch(SB_URL + '/rest/v1/registrations', { method:'POST', headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json', Prefer:'return=minimal' }, body: JSON.stringify(rec) }).catch(() => {});
+    fetch('/api/notify', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ kind, external_id:externalId, name:rec.name, organisation:rec.organisation, email:p.email, mobile:p.mobile, state:p.state, city:p.city, summary:(p.description || '').slice(0, 500) }) }).catch(() => {});
+  } catch (e) { /* never block registration */ }
 }
 
 // ── Upload helper ──
