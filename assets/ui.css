@@ -31,3 +31,10 @@ body.legal p,body.legal li{color:#1A2B3C;line-height:1.75}
 .auth-brand-logo img{height:64px!important;width:auto!important;display:block}
 .auth-brand-content p{color:rgba(255,255,255,.88)!important}
 .auth-brand-stats span,.auth-brand-stats small{color:rgba(255,255,255,.8)!important}
+
+/* Header: never wrap menu items or buttons; tighten on mid-size screens */
+nav .nav-link,nav .nav-cta-register,nav .nav-btn-out,nav .btn-cta,nav .nav-btn-fill{white-space:nowrap!important}
+nav .nav-menu{gap:1.35rem!important}
+nav .nav-cta-wrap,nav .nav-actions{gap:.6rem!important;flex-shrink:0}
+nav .nav-cta-register,nav .nav-btn-out,nav .btn-cta,nav .nav-btn-fill{font-size:.72rem!important;padding:.5rem .9rem!important;line-height:1.2}
+@media(max-width:1180px){nav .nav-menu{gap:1rem!important}nav .nav-link{font-size:.72rem!important;letter-spacing:.04em!important}nav .nav-cta-register,nav .nav-btn-out,nav .btn-cta,nav .nav-btn-fill{font-size:.68rem!important;padding:.45rem .7rem!important}}
