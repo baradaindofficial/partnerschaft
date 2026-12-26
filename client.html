@@ -539,5 +539,47 @@ if(st){ st.style.display='block'; st.addEventListener('click',()=>document.getEl
 })();
 </script>
 
+<!-- Qorvian by Barada: IT partner pop-up (shown once per browser session) -->
+<style>
+#qvPop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(10,20,40,.55)}
+#qvPop.show{display:flex}
+#qvPop .qv-box{background:#fff;color:#1f2937;max-width:440px;width:100%;border-radius:12px;padding:1.6rem 1.5rem 1.3rem;box-shadow:0 18px 50px rgba(0,0,0,.3);position:relative;font-family:inherit}
+#qvPop .qv-tag{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:.5rem}
+#qvPop h3{font-size:1.2rem;margin:0 0 .6rem;color:var(--navy,#14213d)}
+#qvPop p{font-size:.9rem;line-height:1.6;margin:0 0 .8rem}
+#qvPop .qv-mail{font-weight:700;color:var(--navy,#14213d);word-break:break-all;user-select:all}
+#qvPop .qv-act{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
+#qvPop .qv-act a,#qvPop .qv-act button{font:inherit;font-size:.85rem;font-weight:700;padding:.6rem 1rem;border-radius:8px;cursor:pointer;text-decoration:none}
+#qvPop .qv-go{background:var(--navy,#14213d);color:#fff;border:2px solid var(--navy,#14213d)}
+#qvPop .qv-no{background:#fff;color:var(--navy,#14213d);border:2px solid #d1d5db}
+#qvPop .qv-x{position:absolute;top:.5rem;right:.7rem;background:none;border:none;font-size:1.4rem;line-height:1;color:#6b7280;cursor:pointer}
+</style>
+<div id="qvPop" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+  <div class="qv-box">
+    <button type="button" class="qv-x" aria-label="Close" onclick="qvClose()">&times;</button>
+    <div class="qv-tag">SI &amp; IT partner &middot; Qorvian by Barada</div>
+    <h3 id="qvTitle">Need a website or a personalised application?</h3>
+    <p>Are you looking for a website or a personalised application? Share your requirements at <span class="qv-mail">info@barada.in</span> and we will build it together.</p>
+    <p><strong>Make Qorvian by Barada your IT partner.</strong></p>
+    <div class="qv-act">
+      <a class="qv-go" href="mailto:info@barada.in?subject=Requirement%20for%20website%20or%20application">Email your requirements</a>
+      <button type="button" class="qv-no" onclick="qvClose()">Maybe later</button>
+    </div>
+  </div>
+</div>
+<script>
+function qvClose(){var p=document.getElementById('qvPop');if(p)p.classList.remove('show');}
+(function(){
+  var seen=false;try{seen=sessionStorage.getItem('qvPopSeen')==='1';}catch(e){}
+  if(seen)return;
+  setTimeout(function(){
+    var p=document.getElementById('qvPop');if(!p)return;
+    p.classList.add('show');try{sessionStorage.setItem('qvPopSeen','1');}catch(e){}
+    var b=p.querySelector('.qv-go');if(b)b.focus();
+  },1200);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')qvClose();});
+  document.addEventListener('click',function(e){if(e.target&&e.target.id==='qvPop')qvClose();});
+})();
+</script>
 </body>
 </html>
