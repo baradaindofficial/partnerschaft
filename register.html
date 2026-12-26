@@ -1214,7 +1214,7 @@ async function mirrorRegistration(kind, p, externalId) {
           payload:{ designation:p.designation, industry:p.industry, region:p.region, website:p.website, vendorTypesNeeded:p.vendorTypesNeeded, procurementOpsSupport:p.procurementOpsSupport, annualSpend:p.annualSpend, noOfQueries:p.noOfQueries, description:p.description } };
     rec.kind = kind; rec.email = p.email; rec.external_id = externalId || null;
     fetch(SB_URL + '/rest/v1/registrations', { method:'POST', headers:{ apikey:SB_KEY, Authorization:'Bearer ' + SB_KEY, 'Content-Type':'application/json', Prefer:'return=minimal' }, body: JSON.stringify(rec) }).catch(() => {});
-    fetch('https://partnerschaft.vercel.app/api/notify', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ kind, external_id:externalId, name:rec.name, organisation:rec.organisation, email:p.email, mobile:p.mobile, state:p.state, city:p.city, summary:(p.description || '').slice(0, 500) }) }).catch(() => {});
+    fetch('https://www.partnerschaft.in/api/notify', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ kind, external_id:externalId, name:rec.name, organisation:rec.organisation, email:p.email, mobile:p.mobile, state:p.state, city:p.city, summary:(p.description || '').slice(0, 500) }) }).catch(() => {});
   } catch (e) { /* never block registration */ }
 }
 
