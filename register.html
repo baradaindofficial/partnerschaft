@@ -223,8 +223,8 @@ textarea{resize:vertical;min-height:90px}
       <li><a href="/contact" class="nav-link">Contact</a></li>
     </ul>
     <div class="nav-cta-wrap">
-      <a href="/register" class="nav-cta-register active">Register as Vendor</a>
-      <a href="/contact" class="btn btn-cta btn-sm">Post a Requirement</a>
+      <a href="/login" class="nav-cta-register">Login / Sign Up</a>
+      <a href="/contact" class="btn btn-cta btn-sm">Share Your Requirements</a>
     </div>
   </div>
 </nav>
@@ -967,6 +967,9 @@ function switchTab(which, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById('panel-' + which).classList.add('active');
 }
+
+// Open the right tab from /register#vendor or /register#company
+(function(){var h=(location.hash||'').replace('#','');if(h==='vendor'||h==='company'){var bs=document.querySelectorAll('.tab-btn');switchTab(h,bs[h==='vendor'?0:1]);}})();
 
 // ── API call ──
 async function api(data) {
