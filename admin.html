@@ -475,13 +475,13 @@ tbody tr:hover td { background:var(--gray-50); }
       <div id="panelRegistrations" style="display:none">
         <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap">
           <select id="regKind" onchange="renderRegs()" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.45rem .7rem;font-family:var(--fb);font-size:.8rem">
-            <option value="">All types</option><option value="vendor">Vendors</option><option value="company">Companies</option>
+            <option value="">All types</option><option value="vendor">Vendors</option><option value="company">Companies</option><option value="enquiry">Enquiries</option>
           </select>
           <select id="regStatus" onchange="renderRegs()" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.45rem .7rem;font-family:var(--fb);font-size:.8rem">
             <option value="">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="onboarded">Onboarded</option><option value="rejected">Rejected</option>
           </select>
         </div>
-        <div id="regList"><div class="loading"><div class="spinner"></div></div></div>
+        <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap"><input id="regSearch" type="search" placeholder="Search name, email, company, city, note" oninput="renderRegs()" style="flex:1;min-width:200px;border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.45rem .7rem;font-family:var(--fb);font-size:.8rem"><button type="button" onclick="exportRegsCsv()" style="border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:var(--radius);padding:.45rem .9rem;font-family:var(--fb);font-size:.8rem;font-weight:600;cursor:pointer">Export CSV</button></div><div id="regList"><div class="loading"><div class="spinner"></div></div></div>
       </div>
 
       <!-- Requirements tab -->
@@ -642,32 +642,72 @@ async function loadRegistrations(){
   if(t) t.textContent='Registrations'+(n?' ('+n+' new)':'');
   renderRegs();
 }
+function filteredRegs(){
+  const kind=document.getElementById('regKind').value, st=document.getElementById('regStatus').value;
+  const q=((document.getElementById('regSearch')||{}).value||'').toLowerCase().trim();
+  return allRegs.filter(function(r){
+    if(kind&&r.kind!==kind) return false;
+    if(st&&r.status!==st) return false;
+    if(!q) return true;
+    return [r.name,r.email,r.organisation,r.mobile,r.city,r.state,r.external_id,r.notes].join(' ').toLowerCase().indexOf(q)>-1;
+  });
+}
 function renderRegs(){
   const el=document.getElementById('regList'); if(!el) return;
-  const kind=document.getElementById('regKind').value, st=document.getElementById('regStatus').value;
-  const list=allRegs.filter(function(r){ return (!kind||r.kind===kind)&&(!st||r.status===st); });
-  if(!list.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">\uD83D\uDCE5</div><div class="empty-title">No registrations yet</div></div>'; return; }
+  const list=filteredRegs();
+  if(!list.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">\uD83D\uDCE5</div><div class="empty-title">No matching registrations</div></div>'; return; }
   const opts=['new','contacted','onboarded','rejected'];
+  const today=new Date().toISOString().slice(0,10);
+  const kindLabel={vendor:'Vendor',company:'Company',enquiry:'Enquiry'};
   const rows=list.map(function(r){
     const p=r.payload||{};
     const det=Object.keys(p).filter(function(k){return p[k]!==''&&p[k]!=null;}).map(function(k){ return '<div style="margin-bottom:.25rem"><strong>'+escH(k)+':</strong> '+escH(Array.isArray(p[k])?p[k].join(', '):p[k])+'</div>'; }).join('');
-    const sel='<select onchange="setRegStatus(\''+escH(r.id)+'\',this.value)" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.3rem .5rem;font-size:.75rem">'+opts.map(function(o){ return '<option value="'+o+'"'+(o===r.status?' selected':'')+'>'+o.charAt(0).toUpperCase()+o.slice(1)+'</option>'; }).join('')+'</select>';
+    const sel='<select onchange="setRegStatus(\''+escH(r.id)+'\',this.value)" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.3rem .5rem;font-size:.75rem">'+opts.map(function(o){ return '<option value="'+o+'"'+(o===r.status?' selected':'')+'>'+o.charAt(0).toUpperCase()+o.slice(1)+'</option>'; }).join('')+'</select>'+(r.onboarded_at?'<div class="td-muted">Onboarded '+fmt(r.onboarded_at)+'</div>':'');
+    const overdue=r.follow_up_on&&r.follow_up_on<today&&(r.status==='new'||r.status==='contacted');
+    const fu='<input type="date" value="'+escH(r.follow_up_on||'')+'" onchange="saveRegField(\''+escH(r.id)+'\',\'follow_up_on\',this.value||null)" style="border:1.5px solid '+(overdue?'#D11A1A':'var(--gray-200)')+';border-radius:var(--radius);padding:.25rem .4rem;font-size:.72rem;margin-bottom:.3rem">'+(overdue?'<div style="color:#D11A1A;font-size:.68rem;font-weight:600">Follow-up overdue</div>':'')+'<input type="text" maxlength="500" placeholder="Add note" value="'+escH(r.notes||'')+'" onchange="saveRegField(\''+escH(r.id)+'\',\'notes\',this.value||null)" style="display:block;width:100%;min-width:150px;border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.25rem .4rem;font-size:.72rem">';
     return '<tr><td><div class="td-name">'+escH(r.name||'\u2014')+'</div><div class="td-muted">'+escH(r.email)+'</div></td>'
       +'<td>'+escH(r.organisation||'\u2014')+'</td>'
-      +'<td>'+escH(r.kind==='vendor'?'Vendor':'Company')+'</td>'
+      +'<td>'+escH(kindLabel[r.kind]||r.kind)+'</td>'
       +'<td>'+escH([r.city,r.state].filter(Boolean).join(', ')||'\u2014')+'<div class="td-muted">'+escH(r.mobile||'')+'</div></td>'
       +'<td>'+sel+'</td>'
+      +'<td>'+fu+'</td>'
       +'<td class="td-muted">'+fmt(r.created_at)+'</td>'
       +'<td><details><summary style="cursor:pointer;font-size:.75rem">View</summary><div style="font-size:.75rem;max-width:320px;margin-top:.4rem">'+(escH(r.external_id)?'<div style="margin-bottom:.25rem"><strong>ref:</strong> '+escH(r.external_id)+'</div>':'')+(det||'<em>No extra details</em>')+'</div></details></td></tr>';
   }).join('');
-  el.innerHTML='<div class="table-wrap"><table><thead><tr><th>Contact</th><th>Organisation</th><th>Type</th><th>Location</th><th>Status</th><th>Received</th><th>Details</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  el.innerHTML='<div class="table-wrap"><table><thead><tr><th>Contact</th><th>Organisation</th><th>Type</th><th>Location</th><th>Status</th><th>Follow-up &amp; notes</th><th>Received</th><th>Details</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="td-muted" style="margin-top:.5rem">'+list.length+' shown</div>';
 }
-async function setRegStatus(id,status){
-  const res=await sb.from('registrations').update({status:status}).eq('id',id);
-  if(res.error){ alert('Could not update status: '+res.error.message); return; }
-  allRegs.forEach(function(r){ if(r.id===id) r.status=status; });
+function updateRegTab(){
   const n=allRegs.filter(function(r){return r.status==='new';}).length;
   const t=document.getElementById('tabRegistrations'); if(t) t.textContent='Registrations'+(n?' ('+n+' new)':'');
+}
+async function setRegStatus(id,status){
+  const res=await sb.from('registrations').update({status:status}).eq('id',id).select().single();
+  if(res.error){ alert('Could not update status: '+res.error.message); return; }
+  allRegs=allRegs.map(function(r){ return r.id===id?res.data:r; });
+  updateRegTab(); renderRegs();
+}
+async function saveRegField(id,field,value){
+  const patch={}; patch[field]=value;
+  const res=await sb.from('registrations').update(patch).eq('id',id).select().single();
+  if(res.error){ alert('Could not save: '+res.error.message); return; }
+  allRegs=allRegs.map(function(r){ return r.id===id?res.data:r; });
+  renderRegs();
+}
+function csvCell(v){
+  let s=String(v==null?'':v);
+  if(/^[=+\-@\t\r]/.test(s)) s="'"+s;
+  return '"'+s.replace(/"/g,'""')+'"';
+}
+function exportRegsCsv(){
+  const list=filteredRegs();
+  const head=['Received','Type','Name','Email','Mobile','Organisation','City','State','Status','Follow-up','Notes','Ref'];
+  const lines=[head.map(csvCell).join(',')].concat(list.map(function(r){
+    return [r.created_at,r.kind,r.name,r.email,r.mobile,r.organisation,r.city,r.state,r.status,r.follow_up_on,r.notes,r.external_id].map(csvCell).join(',');
+  }));
+  const blob=new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='partnerschaft-registrations-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click(); a.remove();
 }
 
 (async()=>{
