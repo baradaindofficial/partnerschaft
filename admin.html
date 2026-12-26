@@ -449,6 +449,7 @@ tbody tr:hover td { background:var(--gray-50); }
         <button class="btn btn-ghost" id="tabVendors" onclick="showTab('vendors')" style="border-radius:0;border-bottom:2px solid var(--navy);margin-bottom:-2px;color:var(--navy);font-weight:700;font-size:.82rem">Vendors</button>
         <button class="btn btn-ghost" id="tabClients" onclick="showTab('clients')" style="border-radius:0;font-size:.82rem">Clients</button>
         <button class="btn btn-ghost" id="tabReqs" onclick="showTab('requirements')" style="border-radius:0;font-size:.82rem">Requirements</button>
+        <button class="btn btn-ghost" id="tabRegistrations" onclick="showTab('registrations')" style="border-radius:0;font-size:.82rem">Registrations</button>
       </div>
 
       <!-- Vendors tab -->
@@ -468,6 +469,19 @@ tbody tr:hover td { background:var(--gray-50); }
       <!-- Clients tab -->
       <div id="panelClients" style="display:none">
         <div id="clientList"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+
+            <!-- Registrations tab (website sign-ups) -->
+      <div id="panelRegistrations" style="display:none">
+        <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap">
+          <select id="regKind" onchange="renderRegs()" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.45rem .7rem;font-family:var(--fb);font-size:.8rem">
+            <option value="">All types</option><option value="vendor">Vendors</option><option value="company">Companies</option>
+          </select>
+          <select id="regStatus" onchange="renderRegs()" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.45rem .7rem;font-family:var(--fb);font-size:.8rem">
+            <option value="">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="onboarded">Onboarded</option><option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div id="regList"><div class="loading"><div class="spinner"></div></div></div>
       </div>
 
       <!-- Requirements tab -->
@@ -532,7 +546,7 @@ let allVendors=[], allClients=[], allReqs=[];
 let activeVendorId=null, activeReqId=null;
 
 function showTab(t){
-  ['vendors','clients','requirements'].forEach(x=>{
+  ['vendors','clients','requirements','registrations'].forEach(x=>{
     document.getElementById('panel'+x.charAt(0).toUpperCase()+x.slice(1)).style.display=x===t?'':'none';
     const btn=document.getElementById('tab'+x.charAt(0).toUpperCase()+x.slice(1));
     btn.style.borderBottom=x===t?'2px solid var(--navy)':'2px solid transparent';
@@ -615,6 +629,44 @@ async function updateReqStatus(){
   location.reload();
 }
 
+function escH(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+let allRegs=[];
+async function loadRegistrations(){
+  const res=await sb.from('registrations').select('*').order('created_at',{ascending:false}).limit(500);
+  allRegs=res.data||[];
+  const n=allRegs.filter(function(r){return r.status==='new';}).length;
+  const t=document.getElementById('tabRegistrations');
+  if(t) t.textContent='Registrations'+(n?' ('+n+' new)':'');
+  renderRegs();
+}
+function renderRegs(){
+  const el=document.getElementById('regList'); if(!el) return;
+  const kind=document.getElementById('regKind').value, st=document.getElementById('regStatus').value;
+  const list=allRegs.filter(function(r){ return (!kind||r.kind===kind)&&(!st||r.status===st); });
+  if(!list.length){ el.innerHTML='<div class="empty-state"><div class="empty-icon">\uD83D\uDCE5</div><div class="empty-title">No registrations yet</div></div>'; return; }
+  const opts=['new','contacted','onboarded','rejected'];
+  const rows=list.map(function(r){
+    const p=r.payload||{};
+    const det=Object.keys(p).filter(function(k){return p[k]!==''&&p[k]!=null;}).map(function(k){ return '<div style="margin-bottom:.25rem"><strong>'+escH(k)+':</strong> '+escH(Array.isArray(p[k])?p[k].join(', '):p[k])+'</div>'; }).join('');
+    const sel='<select onchange="setRegStatus(\''+escH(r.id)+'\',this.value)" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.3rem .5rem;font-size:.75rem">'+opts.map(function(o){ return '<option value="'+o+'"'+(o===r.status?' selected':'')+'>'+o.charAt(0).toUpperCase()+o.slice(1)+'</option>'; }).join('')+'</select>';
+    return '<tr><td><div class="td-name">'+escH(r.name||'\u2014')+'</div><div class="td-muted">'+escH(r.email)+'</div></td>'
+      +'<td>'+escH(r.organisation||'\u2014')+'</td>'
+      +'<td>'+escH(r.kind==='vendor'?'Vendor':'Company')+'</td>'
+      +'<td>'+escH([r.city,r.state].filter(Boolean).join(', ')||'\u2014')+'<div class="td-muted">'+escH(r.mobile||'')+'</div></td>'
+      +'<td>'+sel+'</td>'
+      +'<td class="td-muted">'+fmt(r.created_at)+'</td>'
+      +'<td><details><summary style="cursor:pointer;font-size:.75rem">View</summary><div style="font-size:.75rem;max-width:320px;margin-top:.4rem">'+(escH(r.external_id)?'<div style="margin-bottom:.25rem"><strong>ref:</strong> '+escH(r.external_id)+'</div>':'')+(det||'<em>No extra details</em>')+'</div></details></td></tr>';
+  }).join('');
+  el.innerHTML='<div class="table-wrap"><table><thead><tr><th>Contact</th><th>Organisation</th><th>Type</th><th>Location</th><th>Status</th><th>Received</th><th>Details</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+async function setRegStatus(id,status){
+  const res=await sb.from('registrations').update({status:status}).eq('id',id);
+  if(res.error){ alert('Could not update status: '+res.error.message); return; }
+  allRegs.forEach(function(r){ if(r.id===id) r.status=status; });
+  const n=allRegs.filter(function(r){return r.status==='new';}).length;
+  const t=document.getElementById('tabRegistrations'); if(t) t.textContent='Registrations'+(n?' ('+n+' new)':'');
+}
+
 (async()=>{
   const user=await requireAdmin(); if(!user)return;
   document.getElementById('sidebarName').textContent='BK Satpathy';
@@ -637,6 +689,7 @@ async function updateReqStatus(){
   renderVendors(allVendors);
   renderClients(allClients);
   renderReqs(allReqs);
+  loadRegistrations();
 
   document.getElementById('pageLoad').style.display='none';
 })();
