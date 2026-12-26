@@ -230,6 +230,15 @@ footer{background:var(--blue-dark);color:rgba(255,255,255,.8);padding:3.5rem var
 <script>
 const toggle=document.querySelector('.nav-toggle'),menu=document.getElementById('nav-menu'),ctaWrap=document.querySelector('.nav-cta-wrap');
 if(toggle){toggle.addEventListener('click',()=>{const o=menu.classList.toggle('open');toggle.setAttribute('aria-expanded',o);if(ctaWrap)ctaWrap.classList.toggle('open',o);});}
+// Mirror enquiry into the admin database (best effort; Formspree still sends the email)
+function mirrorEnquiry(f){
+  try{
+    const KEY='sb_publishable_165f2WtCBg_zM0GcxG__-w_I4ci7Jx-';
+    const d=new FormData(f);
+    const g=function(k,n){return String(d.get(k)||'').slice(0,n);};
+    fetch('https://yweptajaixijlyrwdaem.supabase.co/rest/v1/registrations',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY,Prefer:'return=minimal'},body:JSON.stringify({kind:'enquiry',name:g('name',200),email:g('email',254),organisation:g('company',200),mobile:g('phone',30),payload:{service:g('service',200),message:g('message',3000)},status:'new'})}).catch(function(){});
+  }catch(e){}
+}
 const form=document.getElementById('c-form');
 if(form){
   form.addEventListener('submit',async(e)=>{
@@ -238,7 +247,7 @@ if(form){
     btn.textContent='Sending...';btn.disabled=true;
     try{
       const r=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
-      if(r.ok){document.getElementById('cf-success').style.display='block';form.reset();}
+      if(r.ok){mirrorEnquiry(form);document.getElementById('cf-success').style.display='block';form.reset();}
       else{document.getElementById('cf-error').style.display='block';}
     }catch{document.getElementById('cf-error').style.display='block';}
     btn.textContent='Send Requirement';btn.disabled=false;
