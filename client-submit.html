@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Submit a Requirement — Partnerschaft Portal</title>
+<link rel="icon" href="/favicon.png"><link rel="stylesheet" href="/assets/ui.css">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Montserrat,system-ui,Segoe UI,Arial,sans-serif;background:#F4F7FB;color:#0D183D}
+.bar{background:#fff;border-bottom:1px solid #E3E8F0;display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem;flex-wrap:wrap}
+.bar img{height:44px;width:auto}.bar nav{display:flex;gap:1rem;flex-wrap:wrap;margin-left:auto;align-items:center}
+.bar a{color:#0D183D;text-decoration:none;font-weight:600;font-size:.88rem}.bar a.on{color:#0B5ED7}
+.bar button{background:none;border:1px solid #0D183D;border-radius:8px;padding:.4rem .8rem;font:inherit;font-size:.8rem;cursor:pointer;color:#0D183D}
+main{max-width:760px;margin:1.5rem auto;padding:0 1rem 3rem}h1{font-size:1.4rem;margin:.2rem 0 1rem}
+.card{background:#fff;border:1px solid #E3E8F0;border-radius:14px;padding:1.2rem}label{display:block;font-weight:600;font-size:.82rem;margin:.9rem 0 .3rem}
+input,textarea,select{width:100%;padding:.7rem;border:1.5px solid #CBD5E1;border-radius:9px;font:inherit;font-size:.9rem;background:#fff;color:#0D183D}
+input:focus,textarea:focus{outline:none;border-color:#0B5ED7}.chk{display:flex;flex-wrap:wrap;gap:.5rem}.chk label{display:flex;align-items:center;gap:.4rem;margin:0;font-weight:500;border:1.5px solid #CBD5E1;border-radius:9px;padding:.5rem .7rem;width:auto}.chk input{width:auto}
+.btn{background:#0B5ED7;color:#fff;border:0;border-radius:9px;padding:.8rem 1.3rem;font:inherit;font-weight:700;cursor:pointer;margin-top:1.1rem}.btn:hover{background:#0D183D}
+.msg{margin-top:.9rem;padding:.7rem;border-radius:9px;font-size:.85rem;display:none}.ok{background:#E6F4EA;color:#14532D}.er{background:#FDECEC;color:#B42318}
+.item{border:1px solid #E3E8F0;border-radius:12px;padding:.9rem;margin-bottom:.7rem;background:#fff}.pill{display:inline-block;font-size:.72rem;font-weight:700;background:#E8F0FE;color:#0B5ED7;border-radius:99px;padding:.15rem .6rem}
+.muted{color:#5B6785;font-size:.85rem}
+</style></head><body>
+<div class="bar"><a href="/"><img src="/assets/logo-stacked.png" alt="Partnerschaft India"></a><nav><a href="/client">Dashboard</a><a href="/client-submit" class="on">Submit Requirement</a><a href="/client-track" class="">Track Requirements</a><button onclick="out()">Sign Out</button></nav></div>
+<main><h1>Submit a Requirement</h1><div class="card"><form id="f">
+<label>Services needed</label><div class="chk" id="svc"></div>
+<label for="loc">Locations (cities / states)</label><input id="loc" required maxlength="300" placeholder="e.g. Bengaluru, Kerala">
+<label for="bud">Budget range (optional)</label><input id="bud" maxlength="120">
+<label for="tl">Timeline (optional)</label><input id="tl" maxlength="120" placeholder="e.g. Start in January, 3 months">
+<label for="desc">Describe your requirement</label><textarea id="desc" rows="5" required maxlength="3000"></textarea>
+<button class="btn" type="submit">Submit requirement</button><div id="msg" class="msg"></div></form></div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=supabase.createClient('https://yweptajaixijlyrwdaem.supabase.co','sb_publishable_165f2WtCBg_zM0GcxG__-w_I4ci7Jx-');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+async function out(){await sb.auth.signOut();location.href='/login'}
+function msg(t,ok){const m=document.getElementById('msg');if(!m)return;m.textContent=t;m.className='msg '+(ok?'ok':'er');m.style.display='block'}
+(async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){location.href='/login';return}window.U=user;if(window.init)init()})();
+const S=['Retail BTL & Activations','Vendor Operations','Printing & Branding','Digital Enablement','Other'];
+document.getElementById('svc').innerHTML=S.map(s=>'<label><input type="checkbox" value="'+esc(s)+'">'+esc(s)+'</label>').join('');
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
+const services=[...document.querySelectorAll('#svc input:checked')].map(x=>x.value);
+if(!services.length){msg('Please choose at least one service.');return}
+const {error}=await sb.from('requirements').insert({client_id:U.id,services,locations:loc.value.trim(),budget:bud.value.trim()||null,timeline:tl.value.trim()||null,description:desc.value.trim()});
+if(error){msg('Could not submit: '+error.message);return}
+msg('Submitted. Our team will review it and get back to you.',true);e.target.reset()});
+</script></body></html>
