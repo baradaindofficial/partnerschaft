@@ -71,3 +71,6 @@ nav a,nav button,.btn,button,[type=submit]{min-height:40px}
 @media(max-width:860px){nav a.nav-link,.nav-menu a{min-height:44px;display:flex;align-items:center}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 @media print{nav,.wa-float,#qvPop{display:none!important}}
+
+/* Mobile menu: links and buttons stack in order, nothing overlaps */
+@media(max-width:860px){nav .nav-inner{flex-wrap:wrap!important;height:auto!important;min-height:64px}nav .nav-menu{position:static!important;width:100%;order:3;box-shadow:none!important;border-bottom:0!important;padding:.4rem 0 .2rem!important;gap:0!important;align-items:stretch}nav .nav-menu li{width:100%}nav .nav-menu a.nav-link{min-height:46px;border-bottom:1px solid #EEF2F7;width:100%}nav .nav-cta-wrap.open{position:static!important;width:100%;order:4;padding:.8rem 0 1.1rem!important;gap:.7rem;align-items:center}nav{max-height:100vh;overflow-y:auto}}
