@@ -38,3 +38,10 @@ nav .nav-menu{gap:1.35rem!important}
 nav .nav-cta-wrap,nav .nav-actions{gap:.6rem!important;flex-shrink:0}
 nav .nav-cta-register,nav .nav-btn-out,nav .btn-cta,nav .nav-btn-fill{font-size:.72rem!important;padding:.5rem .9rem!important;line-height:1.2}
 @media(max-width:1180px){nav .nav-menu{gap:1rem!important}nav .nav-link{font-size:.72rem!important;letter-spacing:.04em!important}nav .nav-cta-register,nav .nav-btn-out,nav .btn-cta,nav .nav-btn-fill{font-size:.68rem!important;padding:.45rem .7rem!important}}
+
+/* Home hero: stop long pills/buttons from widening the grid on phones */
+.hero-grid{grid-template-columns:minmax(0,1fr)}
+.hero-grid>*{min-width:0}
+@media(min-width:861px){.hero-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}}
+.hero-actions,.hero-trust,.hero-stats{flex-wrap:wrap}
+@media(max-width:600px){.hero-h{font-size:clamp(1.9rem,9vw,2.6rem)!important;overflow-wrap:anywhere}.hero-actions .btn{flex:1 1 100%}}
