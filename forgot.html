@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reset Password | Partnerschaft India</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:#F4F7FB;color:#1A2B3C;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid #E2E8F0;border-radius:14px;box-shadow:0 8px 30px rgba(13,24,61,.08);width:100%;max-width:420px;padding:32px 28px}
+.logo{display:block;height:64px;width:auto;margin:0 auto 20px}
+h1{font-family:Montserrat,sans-serif;font-size:1.4rem;color:#0D183D;text-align:center;margin-bottom:6px}
+.sub{font-size:.9rem;color:#475569;text-align:center;margin-bottom:22px;line-height:1.5}
+label{display:block;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#475569;margin-bottom:6px}
+input{width:100%;padding:12px 14px;border:1px solid #CBD5E1;border-radius:8px;font:inherit;font-size:.95rem;margin-bottom:14px}
+input:focus{outline:2px solid #0B5ED7;border-color:#0B5ED7}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#0D183D;color:#fff;font:inherit;font-weight:600;font-size:.95rem;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+.msg{display:none;padding:11px 13px;border-radius:8px;font-size:.86rem;margin-bottom:14px;line-height:1.45}
+.msg.ok{display:block;background:#E8F6EE;color:#14532D}
+.msg.err{display:block;background:#FDECEC;color:#7F1D1D}
+.back{display:block;text-align:center;margin-top:18px;font-size:.85rem;color:#0B5ED7;text-decoration:none;font-weight:500}
+</style>
+</head>
+<body>
+<main class="card">
+  <img class="logo" src="/assets/logo-stacked.png" alt="Partnerschaft India">
+  <div id="v1">
+    <h1>Forgot password?</h1>
+    <p class="sub">Enter your registered email. We will send you a link to set a new password.</p>
+    <div class="msg" id="m1"></div>
+    <form id="f1" novalidate>
+      <label for="em">Email address</label>
+      <input type="email" id="em" placeholder="you@company.com" autocomplete="email" required>
+      <button type="submit" id="b1">Send reset link</button>
+    </form>
+  </div>
+  <div id="v2" style="display:none">
+    <h1>Set a new password</h1>
+    <p class="sub">Choose a password of at least 8 characters.</p>
+    <div class="msg" id="m2"></div>
+    <form id="f2" novalidate>
+      <label for="p1">New password</label>
+      <input type="password" id="p1" autocomplete="new-password" required>
+      <label for="p2">Confirm password</label>
+      <input type="password" id="p2" autocomplete="new-password" required>
+      <button type="submit" id="b2">Update password</button>
+    </form>
+  </div>
+  <a class="back" href="/login">&larr; Back to sign in</a>
+</main>
+<script>
+var sb = window.supabase.createClient('https://yweptajaixijlyrwdaem.supabase.co','sb_publishable_165f2WtCBg_zM0GcxG__-w_I4ci7Jx-');
+function show(id,cls,txt){var e=document.getElementById(id);e.className='msg '+cls;e.textContent=txt;}
+sb.auth.onAuthStateChange(function(ev){ if(ev==='PASSWORD_RECOVERY'){document.getElementById('v1').style.display='none';document.getElementById('v2').style.display='block';} });
+document.getElementById('f1').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var em=document.getElementById('em').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){show('m1','err','Please enter a valid email address.');return;}
+  var b=document.getElementById('b1');b.disabled=true;
+  var r=await sb.auth.resetPasswordForEmail(em,{redirectTo:'https://www.partnerschaft.in/forgot'});
+  b.disabled=false;
+  if(r.error){show('m1','err','Could not send the link right now. Please try again in a few minutes or write to business@partnerschaft.in.');}
+  else{show('m1','ok','If this email is registered, a reset link is on its way. Check your inbox and spam folder.');}
+});
+document.getElementById('f2').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var a=document.getElementById('p1').value,c=document.getElementById('p2').value;
+  if(a.length<8){show('m2','err','Password must be at least 8 characters.');return;}
+  if(a!==c){show('m2','err','Passwords do not match.');return;}
+  var b=document.getElementById('b2');b.disabled=true;
+  var r=await sb.auth.updateUser({password:a});
+  b.disabled=false;
+  if(r.error){show('m2','err',r.error.message||'Could not update the password. Please request a new link.');}
+  else{show('m2','ok','Password updated. Redirecting to sign in...');setTimeout(function(){location.href='/login';},1800);}
+});
+</script>
+</body>
+</html>
