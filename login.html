@@ -418,40 +418,6 @@ tbody tr:hover td { background:var(--gray-50); }
 </div>
 
 <script>
-(async()=>{
-  // Redirect if already logged in
-  const u = await getUser();
-  if(u) {
-    const {data:p} = await sb.from('profiles').select('user_type').eq('id',u.id).single();
-    if(p?.user_type==='vendor') window.location.href='vendor.html';
-    else if(p?.user_type==='client') window.location.href='client.html';
-    else if(u.email===ADMIN_EMAIL) window.location.href='admin.html';
-  }
-  document.getElementById('pageLoad').style.display='none';
-
-  document.getElementById('loginForm').addEventListener('submit', async(e)=>{
-    e.preventDefault();
-    const btn=document.getElementById('loginBtn');
-    btn.textContent='Signing in…'; btn.disabled=true;
-    const email=document.getElementById('loginEmail').value.trim();
-    const pwd=document.getElementById('loginPwd').value;
-    const {data,error} = await sb.auth.signInWithPassword({email,password:pwd});
-    if(error){
-      showAlert('loginAlert',error.message);
-      btn.textContent='Sign In'; btn.disabled=false;
-      return;
-    }
-    // Route by user type
-    const {data:p} = await sb.from('profiles').select('user_type').eq('id',data.user.id).single();
-    if(p?.user_type==='vendor') window.location.href='vendor.html';
-    else if(p?.user_type==='client') window.location.href='client.html';
-    else if(data.user.email===ADMIN_EMAIL) window.location.href='admin.html';
-    else window.location.href='vendor.html';
-  });
-})();
-</script>
-
-<script>
 const _SUPABASE_URL  = 'https://yweptajaixijlyrwdaem.supabase.co';
 const _SUPABASE_ANON = 'sb_publishable_165f2WtCBg_zM0GcxG__-w_I4ci7Jx-';
 const ADMIN_EMAIL    = 'baradaindofficial@gmail.com';
@@ -488,5 +454,40 @@ function showAlert(id,msg,type='error'){
   if(type!=='error') setTimeout(()=>el.classList.remove('show'),5000);
 }
 </script>
+
+<script>
+(async()=>{
+  // Redirect if already logged in
+  const u = await getUser();
+  if(u) {
+    const {data:p} = await sb.from('profiles').select('user_type').eq('id',u.id).single();
+    if(p?.user_type==='vendor') window.location.href='vendor.html';
+    else if(p?.user_type==='client') window.location.href='client.html';
+    else if(u.email===ADMIN_EMAIL) window.location.href='admin.html';
+  }
+  document.getElementById('pageLoad').style.display='none';
+
+  document.getElementById('loginForm').addEventListener('submit', async(e)=>{
+    e.preventDefault();
+    const btn=document.getElementById('loginBtn');
+    btn.textContent='Signing in…'; btn.disabled=true;
+    const email=document.getElementById('loginEmail').value.trim();
+    const pwd=document.getElementById('loginPwd').value;
+    const {data,error} = await sb.auth.signInWithPassword({email,password:pwd});
+    if(error){
+      showAlert('loginAlert',error.message);
+      btn.textContent='Sign In'; btn.disabled=false;
+      return;
+    }
+    // Route by user type
+    const {data:p} = await sb.from('profiles').select('user_type').eq('id',data.user.id).single();
+    if(p?.user_type==='vendor') window.location.href='vendor.html';
+    else if(p?.user_type==='client') window.location.href='client.html';
+    else if(data.user.email===ADMIN_EMAIL) window.location.href='admin.html';
+    else window.location.href='vendor.html';
+  });
+})();
+</script>
+
 </body>
 </html>
