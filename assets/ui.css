@@ -61,3 +61,13 @@ input:focus,select:focus,textarea:focus{border-color:#0B5ED7!important}
 /* Larger logos in dashboards and portal bars */
 .sidebar-logo img{height:52px!important;width:auto!important;padding:.4rem .7rem!important;border-radius:8px!important}
 .bar img{height:56px!important;width:auto!important}
+
+/* Accessibility and usability baseline */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+:focus-visible{outline:3px solid #0B5ED7!important;outline-offset:2px!important;border-radius:4px}
+a.skip-link,.skip-link{position:absolute;left:1rem;top:-60px;background:#0B5ED7;color:#fff!important;padding:.6rem 1rem;border-radius:6px;font-weight:700;z-index:10000;text-decoration:none}
+.skip-link:focus{top:.6rem!important}
+nav a,nav button,.btn,button,[type=submit]{min-height:40px}
+@media(max-width:860px){nav a.nav-link,.nav-menu a{min-height:44px;display:flex;align-items:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{nav,.wa-float,#qvPop{display:none!important}}
