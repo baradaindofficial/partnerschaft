@@ -419,7 +419,7 @@ tbody tr:hover td { background:var(--gray-50); }
       </div>
       <p style="margin-top:1.1rem;font-size:.8rem;color:var(--gray-600)">Don't want to sign up? <a href="/contact" style="color:var(--navy);font-weight:700">Share your input or feedback, or write to us</a> and we will get back to you.</p>
     </div>
-    <p style="text-align:center;margin-top:1.1rem;font-size:.76rem;color:var(--gray-600)">SI &amp; IT partner: <a href="https://barada.in" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700">Qorvian by Barada</a></p>
+    <p style="text-align:center;margin-top:1.1rem;font-size:.76rem;color:var(--gray-600)">System Integration &amp; IT partner: <a href="https://barada.in" target="_blank" rel="noopener" style="color:var(--navy);font-weight:700">Qorvian by Barada</a></p>
     <p style="text-align:center;margin-top:.6rem;font-size:.78rem;color:var(--gray-400)">
       <a href="/" style="color:var(--gray-400)">← Back to Partnerschaft.in</a>
     </p>
@@ -501,29 +501,42 @@ function showAlert(id,msg,type='error'){
 
 <!-- Qorvian by Barada: IT partner pop-up (shown once per browser session) -->
 <style>
-#qvPop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(10,20,40,.55)}
+#qvPop{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(8,16,38,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #qvPop.show{display:flex}
-#qvPop .qv-box{background:#fff;color:#1f2937;max-width:440px;width:100%;border-radius:12px;padding:1.6rem 1.5rem 1.3rem;box-shadow:0 18px 50px rgba(0,0,0,.3);position:relative;font-family:inherit}
-#qvPop .qv-tag{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6b7280;margin-bottom:.5rem}
-#qvPop h3{font-size:1.2rem;margin:0 0 .6rem;color:var(--navy,#14213d)}
-#qvPop p{font-size:.9rem;line-height:1.6;margin:0 0 .8rem}
-#qvPop .qv-mail{font-weight:700;color:var(--navy,#14213d);word-break:break-all;user-select:all}
-#qvPop .qv-act{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
-#qvPop .qv-act a,#qvPop .qv-act button{font:inherit;font-size:.85rem;font-weight:700;padding:.6rem 1rem;border-radius:8px;cursor:pointer;text-decoration:none}
-#qvPop .qv-go{background:var(--navy,#14213d);color:#fff;border:2px solid var(--navy,#14213d)}
-#qvPop .qv-no{background:#fff;color:var(--navy,#14213d);border:2px solid #d1d5db}
-#qvPop .qv-x{position:absolute;top:.5rem;right:.7rem;background:none;border:none;font-size:1.4rem;line-height:1;color:#6b7280;cursor:pointer}
+#qvPop .qv-box{background:#fff;color:#1f2937;max-width:460px;width:100%;border-radius:16px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.35);position:relative;font-family:inherit;animation:qvIn .35s ease both}
+@keyframes qvIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#qvPop .qv-box{animation:none}}
+#qvPop .qv-head{padding:1.5rem 1.5rem 1.1rem;text-align:center;border-bottom:3px solid #f97316}
+#qvPop .qv-head img{display:block;width:190px;max-width:70%;height:auto;margin:0 auto .6rem}
+#qvPop .qv-tag{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4b5563}
+#qvPop .qv-body{padding:1.3rem 1.6rem 1.5rem}
+#qvPop h3{font-size:1.2rem;line-height:1.35;margin:0 0 .6rem;color:#0b1b44}
+#qvPop p{font-size:.92rem;line-height:1.65;margin:0 0 .7rem;color:#374151}
+#qvPop .qv-mail{font-weight:700;color:#0b1b44;word-break:break-all}
+#qvPop .qv-strong{font-weight:700;color:#0b1b44}
+#qvPop .qv-act{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.1rem}
+#qvPop .qv-act a,#qvPop .qv-act button{font:inherit;font-size:.86rem;font-weight:700;padding:.65rem 1.1rem;border-radius:8px;cursor:pointer;text-decoration:none;text-align:center}
+#qvPop .qv-go{background:#0b1b44;color:#fff;border:2px solid #0b1b44;flex:1 1 auto}
+#qvPop .qv-go:hover{background:#13296b;border-color:#13296b}
+#qvPop .qv-no{background:#fff;color:#0b1b44;border:2px solid #d1d5db}
+#qvPop .qv-no:hover{border-color:#0b1b44}
+#qvPop .qv-x{position:absolute;top:.4rem;right:.6rem;background:none;border:none;font-size:1.5rem;line-height:1;color:#6b7280;cursor:pointer;padding:.3rem .5rem}
 </style>
 <div id="qvPop" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
   <div class="qv-box">
     <button type="button" class="qv-x" aria-label="Close" onclick="qvClose()">&times;</button>
-    <div class="qv-tag">SI &amp; IT partner &middot; Qorvian by Barada</div>
-    <h3 id="qvTitle">Need a website or a personalised application?</h3>
-    <p>Are you looking for a website or a personalised application? Share your requirements at <span class="qv-mail">info@barada.in</span> and we will build it together.</p>
-    <p><strong>Make Qorvian by Barada your IT partner.</strong></p>
-    <div class="qv-act">
-      <a class="qv-go" href="mailto:info@barada.in?subject=Requirement%20for%20website%20or%20application">Email your requirements</a>
-      <button type="button" class="qv-no" onclick="qvClose()">Maybe later</button>
+    <div class="qv-head">
+      <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAABrCAMAAAAxUqvZAAAAkFBMVEX////+//////7//v///v7+/v/+/v7+/v39/v7//f3+/f7+/f3+/fz9/f79/f39/fz9/Pz8/f78/Pz7+/z6+vv19fbp5+jvxpb+jhfFx9CqtMaPlKYTjeH+YAmVZFw9VIIlLlMOSJkKMXYKGkoHFD8HEj0BasUDR5gDGVMEEj4EET0EETsDEDwBCzcABDMAASwCHTtLAAAjkUlEQVR42qVdiWKjOBKVjYw9KGZtrjSmp3FiuxOf+f+/21clAQIEBtvJVeYiGQEc0nvuxvdgaY8KpwtXQAOYXnuAaV4k+2o0o4TdLUdShvn4VHXXtQ7yGPYfTNEl4yL7fDLLTu0kk6p2m+KBFptTbMCtZu1VwCxx8wpQPIYwPrVO3EhHzVOCeS/BewEV7dKsAD0W2TLCGWjNP9l59QZzeAU+F7rWzUoC6rD4tuJsCL4qy+Wk5dSEmVsxLk7c0XAqwA7SRsUsHXEVyiOTRZ4GOYsPQOZVbWELxZjtYvjvFrtt7J0Ggb59FkVd+OWKgXHnxT9tIeQnrZm9YNrbCvrOgIp7VGH5Zw2q4qRWn5wdi7sYTfWwlyLHMlJNPm2XdFGuhP9bfPhVNk+FqJNVjrLD6MNn+2E5fPvdBP85rIX6Qh7Gz8Pq3ay9dNjmUwDUFLJDQ4hUzQlLVAt87+Oj1l/jXl2cZLTHxBJMiTA2AaBv6VXXEYz/JmvmRpxtO1vXaZz5R2t3FvCsXE7YaaZ6pHtq4XEvn9GzRxCzxGGWaA4avhXLRz+fN2JuPH0enlSCi1vJL1KiNOT3Iyg+Eq4u82wXdDaiKSYH2XAtoAIT3nQVT3Nz7wXh8m6OeZDAFBfT6DbZNTv0mqt0ujXI5RbU3orROpZhQBtDS+N9DI5YFHF02ubQ+DI5T1p1f1+mvk4ALZ03G5wnW9Mpf1Rcz9spDk3w3nG7Nj8l8QWTCwoK5TmEBTNJ7+C0/ERbpKj7HW9u7nnQiXb+5Gc7nFl09emw3h3mZ1mfaDJV3NGKkQnl+O3C9fv3D4WffPOJ3UPKMOeBn9RqPzRZ6yTzFN3Sg7hEBHdqD8WJCVvbJ5N8XbE59C6lwYFnk2LAbhU7mF7mQZTbvC8mZkV+3z4CYQATpcQ9KcAYgjn8xzZn7xBA9tbLQe9pbfoB76P2PvwK5GxBzQAAAABJRU5ErkJggg==" alt="Qorvian by Barada" width="320" height="107">
+      <div class="qv-tag">System Integration &amp; IT Partner</div>
+    </div>
+    <div class="qv-body">
+      <h3 id="qvTitle">Looking for a website or a personalized application?</h3>
+      <p>Share your requirements at <span class="qv-mail">info@barada.in</span> and we will build it together.</p>
+      <p class="qv-strong">Make Qorvian by Barada your IT partner.</p>
+      <div class="qv-act">
+        <a class="qv-go" href="mailto:info@barada.in?subject=Requirement%20for%20website%20or%20application">Email your requirements</a>
+        <button type="button" class="qv-no" onclick="qvClose()">Maybe later</button>
+      </div>
     </div>
   </div>
 </div>
