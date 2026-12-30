@@ -85,3 +85,5 @@ nav a,nav button,.btn,button,[type=submit]{min-height:40px}
 .bar a:hover,.bar a.on{color:#0B5ED7!important;background:#EEF4FF}
 .bar button{min-height:40px;white-space:nowrap}
 @media(max-width:700px){.bar{position:static}.bar nav,.bar>div{order:3;width:100%;margin-left:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-top:1px solid #E3E8F0;padding-top:.3rem}}
+/*portal-bar2*/
+@media(max-width:700px){.bar nav,.bar>div{flex-wrap:nowrap!important;justify-content:flex-start}.bar nav>*,.bar>div>*{flex:none}}
