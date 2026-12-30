@@ -682,12 +682,22 @@ function renderRegs(){
       +'<td>'+escH(r.organisation||'\u2014')+'</td>'
       +'<td>'+escH(kindLabel[r.kind]||r.kind)+'</td>'
       +'<td>'+escH([r.city,r.state].filter(Boolean).join(', ')||'\u2014')+'<div class="td-muted">'+escH(r.mobile||'')+'</div></td>'
-      +'<td>'+sel+'</td>'
+      +'<td>'+sel+((r.kind==='vendor'||r.kind==='company')&&r.status!=='onboarded'&&r.status!=='rejected'?'<div style="margin-top:.4rem"><button class="btn btn-primary btn-sm" style="font-size:.7rem;padding:.3rem .6rem" onclick="inviteReg(\''+escH(r.id)+'\',this)">Approve &amp; invite</button></div>':'')+'</td>'
       +'<td>'+fu+'</td>'
       +'<td class="td-muted">'+fmt(r.created_at)+'</td>'
       +'<td><details><summary style="cursor:pointer;font-size:.75rem">View</summary><div style="font-size:.75rem;max-width:320px;margin-top:.4rem">'+(escH(r.external_id)?'<div style="margin-bottom:.25rem"><strong>ref:</strong> '+escH(r.external_id)+'</div>':'')+(det||'<em>No extra details</em>')+'</div></details></td></tr>';
   }).join('');
   el.innerHTML='<div class="table-wrap"><table><thead><tr><th>Contact</th><th>Organisation</th><th>Type</th><th>Location</th><th>Status</th><th>Follow-up &amp; notes</th><th>Received</th><th>Details</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="td-muted" style="margin-top:.5rem">'+list.length+' shown</div>';
+}
+async function inviteReg(id,btn){
+  if(!confirm('Approve this registration and email an invite to create their login?'))return;
+  btn.disabled=true; btn.textContent='Sending...';
+  const res=await sb.functions.invoke('approve-invite',{body:{registration_id:id}});
+  let msg=res.error?res.error.message:'';
+  if(res.error&&res.error.context&&res.error.context.json){try{const j=await res.error.context.json();msg=j.error||msg;}catch(e){}}
+  if(res.error||(res.data&&res.data.error)){ alert('Could not invite: '+(msg||res.data.error)); btn.disabled=false; btn.textContent='Approve & invite'; return; }
+  alert('Invite sent to '+res.data.email+' as '+res.data.user_type+'.');
+  if(typeof loadRegs==='function'){loadRegs();}else{location.reload();}
 }
 function updateRegTab(){
   const n=allRegs.filter(function(r){return r.status==='new';}).length;
