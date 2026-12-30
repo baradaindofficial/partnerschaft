@@ -58,6 +58,7 @@ input[type=text],input[type=url],select{width:100%;box-sizing:border-box;padding
 <div id="results"></div>
 </div>
 
+<div class="card" id="reqCard" hidden><h2>My service requests</h2><p class="note">Raise a request under a service you are approved for, and track its status and messages here. Please do not include phone numbers or personal contact details.</p><label for="rsvc">Service</label><select id="rsvc"></select><label for="rtitle">Request title</label><input type="text" id="rtitle" maxlength="150"><label for="rdet">Details</label><textarea id="rdet" maxlength="3000" rows="3" style="width:100%;box-sizing:border-box"></textarea><button class="btn2" id="rsub">Submit request</button><div id="rlist"></div></div>
 <div class="card" id="showCard" hidden>
 <h2>Appear as a connected partner (optional)</h2>
 <p class="note">With your consent, your company name, website and logo can appear in the partner bar on partnerschaft.in after Partnerschaft India approves it. You can withdraw consent at any time.</p>
@@ -84,6 +85,7 @@ async function init(){
   if(!ret){document.getElementById('applyCard').hidden=false;return;}
   var c=document.getElementById('statusCard');c.hidden=false;
   document.getElementById('statusTxt').innerHTML='<span class="st">'+esc(ret.status)+'</span> &middot; '+ret.service_lines.map(function(x){return '<span class="tag">'+esc(LBL[x]||x)+'</span>'}).join('')+(ret.status==='pending'?'<p class="note">Partnerschaft India will review and contact you.</p>':'');
+  if(ret.status==='approved'){initReqs();}
   if(ret.status==='approved'&&ret.service_lines.indexOf('requirements_db')>-1){
     document.getElementById('searchCard').hidden=false;
     var sv=document.getElementById('svc');['BTL Activation','In-Store Branding','POSM Printing','Vendor Identification','Vendor Onboarding','P2P Support','Back-Office Support'].forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;sv.appendChild(o)});
@@ -118,6 +120,36 @@ document.getElementById('saveShow').onclick=async function(){
   if(r.error){say(r.error.message.indexOf('check')>-1?'Links must start with https://':r.error.message,1);return;}
   say(cons?'Saved. It will show after Partnerschaft India approves it.':'Consent withdrawn. Your company will not be shown.');loadShow();
 };
+async function initReqs(){
+  document.getElementById('reqCard').hidden=false;
+  var s=document.getElementById('rsvc'); s.innerHTML=ret.service_lines.map(function(x){return '<option value="'+esc(x)+'">'+esc(LBL[x]||x)+'</option>'}).join('');
+  loadReqs();
+}
+async function loadReqs(){
+  var r=await sb.from('service_requests').select('*').order('created_at',{ascending:false}); var box=document.getElementById('rlist');
+  if(r.error){box.innerHTML='<p class="note">Could not load requests.</p>';return;}
+  if(!r.data.length){box.innerHTML='<p class="note">No requests yet.</p>';return;}
+  box.innerHTML=r.data.map(function(q){return '<div class="item" data-id="'+esc(q.id)+'"><div><strong>'+esc(q.title)+'</strong> <span class="st">'+esc(q.status.replace('_',' '))+'</span> <span class="tag">'+esc(LBL[q.service]||q.service)+'</span></div><div class="note">'+esc(new Date(q.created_at).toLocaleDateString('en-IN'))+'</div><button class="btn2 rmsg" type="button">Messages</button><div class="thread" hidden></div></div>'}).join('');
+}
+document.getElementById('rsub').onclick=async function(){
+  var t=document.getElementById('rtitle').value.trim(); if(t.length<3){say('Enter a request title.',1);return;}
+  var r=await sb.from('service_requests').insert({user_id:me.id,service:document.getElementById('rsvc').value,title:t,details:document.getElementById('rdet').value.trim()||null});
+  if(r.error){say(r.error.message,1);return;} document.getElementById('rtitle').value='';document.getElementById('rdet').value='';say('Request submitted.');loadReqs();
+};
+async function loadThread(item){
+  var id=item.getAttribute('data-id'),th=item.querySelector('.thread');
+  var m=await sb.from('request_messages').select('*').eq('request_id',id).order('created_at');
+  var h=(m.data||[]).map(function(x){return '<div class="note"><strong>'+(x.sender_role==='admin'?'Partnerschaft India':'You')+':</strong> '+esc(x.body)+'</div>'}).join('')||'<p class="note">No messages yet.</p>';
+  th.innerHTML=h+'<input type="text" class="mtxt" maxlength="2000" placeholder="Write a message"><button class="btn2 msend" type="button">Send</button>';
+}
+document.getElementById('rlist').addEventListener('click',async function(e){
+  var item=e.target.closest('.item'); if(!item)return;
+  if(e.target.classList.contains('rmsg')){var th=item.querySelector('.thread');th.hidden=!th.hidden;if(!th.hidden)loadThread(item);}
+  if(e.target.classList.contains('msend')){var inp=item.querySelector('.mtxt');var b=inp.value.trim();if(!b)return;
+    var r=await sb.from('request_messages').insert({request_id:item.getAttribute('data-id'),sender_id:me.id,sender_role:'user',body:b});
+    if(r.error){say(r.error.message,1);return;} loadThread(item);}
+});
+
 init();
 </script>
 </body>
