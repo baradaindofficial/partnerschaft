@@ -452,7 +452,7 @@ tbody tr:hover td { background:var(--gray-50); }
         <button class="btn btn-ghost" id="tabRegistrations" onclick="showTab('registrations')" style="border-radius:0;font-size:.82rem">Registrations</button><button class="btn btn-ghost" id="tabRetainers" onclick="showTab('retainers')" style="border-radius:0;font-size:.82rem">Retainers &amp; Partners</button>
       </div>
 
-      <div id="panelRetainers" style="display:none"><h3 style="margin:0 0 .6rem;font-size:1rem">Retainer applications</h3><div id="retList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Partner showcase (consent-based)</h3><div id="shwList" style="font-size:.85rem">Loading...</div></div>
+      <div id="panelRetainers" style="display:none"><h3 style="margin:0 0 .6rem;font-size:1rem">Retainer applications</h3><div id="retList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Service requests (back office, P2P, requirements)</h3><div id="srList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Partner showcase (consent-based)</h3><div id="shwList" style="font-size:.85rem">Loading...</div></div>
 <!-- Vendors tab -->
       <div id="panelVendors">
         <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap">
@@ -557,9 +557,30 @@ async function loadRetainers(){
   var el2=document.getElementById("shwList"); if(s.error){el2.textContent=s.error.message;return;}
   el2.innerHTML=s.data.length?s.data.map(function(x){return "<div style=\"border-top:1px solid #E3E9F2;padding:.6rem 0\"><strong>"+escR(x.display_name)+"</strong> &middot; "+escR(x.website||"no website")+" &middot; logo: "+escR(x.logo_url||"none")+" &middot; consent: "+(x.consent?"yes":"no")+" &middot; <b>"+escR(x.status)+"</b> <select onchange=\"setShw('"+x.user_id+"',this.value)\"><option value=\"\">Set status...</option><option>approved</option><option>rejected</option><option>pending</option></select></div>"}).join(""):"No showcase submissions yet.";
 }
+
+var SRS=['submitted','in_review','in_progress','completed','closed'];
+async function loadSR(){
+  var r=await sb.from('service_requests').select('*,profiles(name,email,company)').order('created_at',{ascending:false}); var el=document.getElementById('srList');
+  if(r.error){el.textContent=r.error.message;return;}
+  el.innerHTML=r.data.length?r.data.map(function(x){var p=x.profiles||{};return '<div class="srit" data-id="'+escR(x.id)+'" style="border-top:1px solid #E3E9F2;padding:.6rem 0"><strong>'+escR(x.title)+'</strong> &middot; '+escR(x.service)+' &middot; '+escR(p.name)+' ('+escR(p.email)+') '+escR(p.company||'')+'<br>'+escR(x.details||'')+'<br><select class="srst">'+SRS.map(function(s){return '<option value="'+s+'"'+(s===x.status?' selected':'')+'>'+s.replace('_',' ')+'</option>'}).join('')+'</select> <button type="button" class="srmsg">Messages</button><div class="srth" hidden></div></div>'}).join(''):'No service requests yet.';
+}
+async function loadSRThread(item){
+  var th=item.querySelector('.srth'); var m=await sb.from('request_messages').select('*').eq('request_id',item.getAttribute('data-id')).order('created_at');
+  th.innerHTML=((m.data||[]).map(function(x){return '<div style="margin:.3rem 0"><b>'+(x.sender_role==='admin'?'Partnerschaft':'User')+':</b> '+escR(x.body)+'</div>'}).join('')||'<div>No messages yet.</div>')+'<input type="text" class="srtxt" maxlength="2000" placeholder="Reply to the user" style="width:70%"> <button type="button" class="srsend">Send</button>';
+}
+document.getElementById('srList').addEventListener('change',async function(e){
+  if(!e.target.classList.contains('srst'))return; var item=e.target.closest('.srit');
+  var r=await sb.from('service_requests').update({status:e.target.value}).eq('id',item.getAttribute('data-id')); if(r.error)alert(r.error.message);
+});
+document.getElementById('srList').addEventListener('click',async function(e){
+  var item=e.target.closest('.srit'); if(!item)return;
+  if(e.target.classList.contains('srmsg')){var th=item.querySelector('.srth');th.hidden=!th.hidden;if(!th.hidden)loadSRThread(item);}
+  if(e.target.classList.contains('srsend')){var inp=item.querySelector('.srtxt');var b=inp.value.trim();if(!b)return;var u=(await sb.auth.getUser()).data.user;
+    var r=await sb.from('request_messages').insert({request_id:item.getAttribute('data-id'),sender_id:u.id,sender_role:'admin',body:b}); if(r.error){alert(r.error.message);return;} loadSRThread(item);}
+});
 async function setRet(id,s){if(!s)return;var r=await sb.from("retainers").update({status:s}).eq("user_id",id);if(r.error)alert(r.error.message);loadRetainers();}
 async function setShw(id,s){if(!s)return;var r=await sb.from("partner_showcase").update({status:s}).eq("user_id",id);if(r.error)alert(r.error.message);loadRetainers();}
-function showTab(t){ if(t==="retainers") loadRetainers();
+function showTab(t){ if(t==="retainers"){ loadRetainers(); loadSR(); }
   const map={vendors:['panelVendors','tabVendors'],clients:['panelClients','tabClients'],requirements:['panelReqs','tabReqs'],registrations:['panelRegistrations','tabRegistrations'],retainers:['panelRetainers','tabRetainers']};
   Object.keys(map).forEach(function(x){
     const p=document.getElementById(map[x][0]), btn=document.getElementById(map[x][1]);
