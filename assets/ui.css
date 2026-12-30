@@ -77,3 +77,11 @@ nav a,nav button,.btn,button,[type=submit]{min-height:40px}
 /*mobile-touch*/
 @media(max-width:860px){.footer-links a{display:inline-flex;align-items:center;min-height:42px}.footer-addr a,.footer-col a{display:inline-flex;align-items:center;min-height:38px}}
 @media(max-width:700px){table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+/*portal-bar*/
+.bar{position:sticky;top:0;z-index:20;border-bottom:3px solid #0B5ED7!important;padding:.5rem 1.2rem!important;gap:.8rem!important;flex-wrap:wrap}
+.bar img{height:44px!important;width:auto;flex:none}
+.bar nav,.bar>div{display:flex;align-items:center;gap:.25rem;margin-left:auto}
+.bar a{margin-left:0!important;padding:.5rem .75rem;min-height:40px;display:inline-flex;align-items:center;white-space:nowrap;border-radius:8px;color:#0D183D!important;font-weight:600!important;font-size:.86rem!important;text-decoration:none}
+.bar a:hover,.bar a.on{color:#0B5ED7!important;background:#EEF4FF}
+.bar button{min-height:40px;white-space:nowrap}
+@media(max-width:700px){.bar{position:static}.bar nav,.bar>div{order:3;width:100%;margin-left:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-top:1px solid #E3E8F0;padding-top:.3rem}}
