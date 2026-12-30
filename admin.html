@@ -198,6 +198,13 @@ input,select,textarea { font-family:var(--fb); }
 .sidebar-link.active svg { opacity:1; }
 .sidebar-footer { padding:1rem 1.5rem; border-top:1px solid rgba(255,255,255,.08); }
 .sidebar-footer .btn { width:100%; font-size:.78rem; }
+.sidebar-footer .btn-outline { color:#fff; border-color:rgba(255,255,255,.4); }
+.sidebar-footer .btn-outline:hover { background:#fff; color:var(--navy); border-color:#fff; }
+#panelRetainers h3 { margin:1.8rem 0 .6rem !important; padding-top:1rem; border-top:1px solid var(--gray-200); }
+#panelRetainers h3:first-child { border-top:0; padding-top:0; margin-top:0 !important; }
+#panelRetainers button { font:inherit; font-size:.75rem; font-weight:600; padding:.35rem .8rem; border:1.5px solid var(--gray-200); border-radius:var(--radius); background:var(--white); color:var(--navy); cursor:pointer; margin:.15rem .2rem .15rem 0; }
+#panelRetainers button:hover { background:var(--navy); color:#fff; border-color:var(--navy); }
+#panelRetainers textarea, #panelRetainers select, #panelRetainers input[type=text] { border:1.5px solid var(--gray-200); border-radius:var(--radius); padding:.5rem .7rem; font:inherit; font-size:.85rem; }
 .dash-main { margin-left:240px; display:flex; flex-direction:column; min-height:100vh; }
 .dash-topbar {
   background:var(--white);
@@ -417,6 +424,8 @@ tbody tr:hover td { background:var(--gray-50); }
   </div>
   <nav class="sidebar-nav" aria-label="Portal navigation">
           <p class="sidebar-section-label">Overview</p>      <a href="admin.html" class="sidebar-link active" data-page="dashboard">        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>        Dashboard      </a>      <p class="sidebar-section-label">Registrations</p>      <a href="admin.html#vendors" class="sidebar-link " data-page="vendors">        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>        Vendors      </a>      <a href="admin.html#clients" class="sidebar-link " data-page="clients">        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>        Clients      </a>      <a href="admin.html#requirements" class="sidebar-link " data-page="requirements">        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>        Requirements      </a>    
+      <a href="admin.html#registrations" class="sidebar-link" onclick="showTab('registrations');return false;">Registrations</a>
+      <a href="admin.html#retainers" class="sidebar-link" onclick="showTab('retainers');return false;">Retainers &amp; Payments</a>
   </nav>
   <div class="sidebar-footer">
     <button class="btn btn-outline btn-full" onclick="doSignOut()" style="font-size:.75rem">Sign Out</button>
@@ -808,7 +817,7 @@ function exportRegsCsv(){
 
   document.getElementById('pageLoad').style.display='none';
 })();
-window.addEventListener('load',function(){setTimeout(function(){var h=location.hash.slice(1);if(['vendors','clients','requirements','registrations'].indexOf(h)>-1&&typeof showTab==='function')showTab(h)},1500)});
+window.addEventListener('load',function(){setTimeout(function(){var h=location.hash.slice(1);if(['vendors','clients','requirements','registrations','retainers'].indexOf(h)>-1&&typeof showTab==='function')showTab(h)},1500)});
 </script>
 
 </body>
