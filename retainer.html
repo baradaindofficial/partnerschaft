@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B5ED7">
+<title>Retainer Desk — Partnerschaft India</title>
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/assets/ui.css">
+<style>
+body{margin:0;background:#F4F7FB;color:#0D183D;font-family:Arial,Helvetica,sans-serif}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#fff;border-bottom:3px solid #0B5ED7;padding:.6rem 1.2rem}
+.bar a{color:#0B5ED7;font-weight:700;text-decoration:none;margin-left:1rem}
+.wrap{max-width:980px;margin:0 auto;padding:1.5rem 1rem 3rem}
+.card{background:#fff;border:1px solid #E3E9F2;border-radius:12px;padding:1.3rem;margin-bottom:1.2rem}
+h1{font-size:1.5rem;margin:.2rem 0 .4rem} h2{font-size:1.1rem;margin:0 0 .6rem}
+label{display:block;font-size:.85rem;font-weight:700;margin:.7rem 0 .25rem}
+input[type=text],input[type=url],select{width:100%;box-sizing:border-box;padding:.65rem;border:1px solid #CBD5E1;border-radius:8px;font-size:.95rem}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.8rem}
+.btn2{background:#0B5ED7;color:#fff;border:0;border-radius:8px;padding:.7rem 1.2rem;font-weight:700;cursor:pointer;margin-top:.9rem}
+.note{font-size:.82rem;color:#475569;line-height:1.55}
+.chk{display:flex;gap:.55rem;align-items:flex-start;font-weight:400;margin:.5rem 0}
+.item{border-top:1px solid #E3E9F2;padding:.8rem 0}
+.tag{display:inline-block;background:#E8F0FD;color:#0B5ED7;border-radius:999px;padding:.1rem .6rem;font-size:.75rem;font-weight:700;margin:.15rem .25rem .15rem 0}
+.st{font-weight:700}
+#msg{font-size:.9rem;margin:.6rem 0}
+</style>
+</head>
+<body>
+<div class="bar"><img src="/assets/logo-stacked.png?v=3" alt="Partnerschaft India" height="52" style="height:52px;width:auto"><div><a href="/client">Client desk</a><a href="/vendor">Vendor desk</a><a href="#" id="out">Sign out</a></div></div>
+<div class="wrap">
+<h1>Retainer Desk</h1>
+<p class="note">Apply for retainer services. Once approved by Partnerschaft you can use the services you selected from this page.</p>
+<div id="msg" role="status"></div>
+
+<div class="card" id="applyCard" hidden>
+<h2>Apply for retainer access</h2>
+<label class="chk"><input type="checkbox" class="sl" value="requirements_db"> Requirements database (search live corporate and vendor requirements)</label>
+<label class="chk"><input type="checkbox" class="sl" value="back_office"> Back-office support</label>
+<label class="chk"><input type="checkbox" class="sl" value="p2p_support"> P2P (purchase-to-pay) support</label>
+<label class="chk"><input type="checkbox" id="disc"> I accept the disclaimer below.</label>
+<p class="note"><strong>Disclaimer:</strong> Partnerschaft India provides retainer information and support with valid details as available for the service you choose. Partnerschaft India is not responsible for any work-related gap, loss or outcome arising from how this information or support is used. Commercial terms are agreed separately with Partnerschaft India.</p>
+<button class="btn2" id="apply">Apply for retainer access</button>
+</div>
+
+<div class="card" id="statusCard" hidden><h2>Your retainer status</h2><div id="statusTxt"></div></div>
+
+<div class="card" id="searchCard" hidden>
+<h2>Requirements database</h2>
+<p class="note">Requirements are shown without client names or contact details. To act on one, contact Partnerschaft India at business@partnerschaft.in with the reference shown.</p>
+<div class="row">
+<div><label for="q">Search</label><input type="text" id="q" placeholder="e.g. POSM, signage, onboarding"></div>
+<div><label for="svc">Service</label><select id="svc"><option value="">All services</option></select></div>
+<div><label for="city">City / location</label><input type="text" id="city" placeholder="e.g. Bengaluru"></div>
+</div>
+<button class="btn2" id="go">Search</button>
+<div id="results"></div>
+</div>
+
+<div class="card" id="showCard" hidden>
+<h2>Appear as a connected partner (optional)</h2>
+<p class="note">With your consent, your company name, website and logo can appear in the partner bar on partnerschaft.in after Partnerschaft India approves it. You can withdraw consent at any time.</p>
+<label for="dn">Company name to display</label><input type="text" id="dn" maxlength="120">
+<label for="web">Website (https://...)</label><input type="url" id="web" placeholder="https://">
+<label for="logo">Logo link (https://..., optional)</label><input type="url" id="logo" placeholder="https://">
+<label class="chk"><input type="checkbox" id="cons"> I consent to show my company as an interested / connected partner on partnerschaft.in.</label>
+<button class="btn2" id="saveShow">Save</button> <span class="note" id="showSt"></span>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var sb=supabase.createClient('https://yweptajaixijlyrwdaem.supabase.co','sb_publishable_165f2WtCBg_zM0GcxG__-w_I4ci7Jx-');
+var LBL={requirements_db:'Requirements database',back_office:'Back-office support',p2p_support:'P2P support'};
+var me=null,ret=null;
+function say(t,bad){var m=document.getElementById('msg');m.textContent=t||'';m.style.color=bad?'#B91C1C':'#0B5ED7';}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+document.getElementById('out').onclick=function(e){e.preventDefault();sb.auth.signOut().then(function(){location.href='/login'})};
+async function init(){
+  var s=await sb.auth.getSession(); if(!s.data.session){location.href='/login';return;}
+  me=s.data.session.user;
+  var r=await sb.from('retainers').select('*').eq('user_id',me.id).maybeSingle(); ret=r.data;
+  document.getElementById('showCard').hidden=false; loadShow();
+  if(!ret){document.getElementById('applyCard').hidden=false;return;}
+  var c=document.getElementById('statusCard');c.hidden=false;
+  document.getElementById('statusTxt').innerHTML='<span class="st">'+esc(ret.status)+'</span> &middot; '+ret.service_lines.map(function(x){return '<span class="tag">'+esc(LBL[x]||x)+'</span>'}).join('')+(ret.status==='pending'?'<p class="note">Partnerschaft India will review and contact you.</p>':'');
+  if(ret.status==='approved'&&ret.service_lines.indexOf('requirements_db')>-1){
+    document.getElementById('searchCard').hidden=false;
+    var sv=document.getElementById('svc');['BTL Activation','In-Store Branding','POSM Printing','Vendor Identification','Vendor Onboarding','P2P Support','Back-Office Support'].forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;sv.appendChild(o)});
+    search();
+  }
+}
+async function search(){
+  var res=await sb.rpc('search_requirements',{q:document.getElementById('q').value,svc:document.getElementById('svc').value,city:document.getElementById('city').value});
+  var box=document.getElementById('results'); if(res.error){box.innerHTML='<p class="note">Could not load: '+esc(res.error.message)+'</p>';return;}
+  if(!res.data.length){box.innerHTML='<p class="note">No matching requirements.</p>';return;}
+  box.innerHTML=res.data.map(function(r){return '<div class="item"><div>'+(r.services||[]).map(function(x){return '<span class="tag">'+esc(x)+'</span>'}).join('')+'</div><div><strong>'+esc(r.locations)+'</strong> &middot; Budget: '+esc(r.budget||'Not stated')+' &middot; Timeline: '+esc(r.timeline||'Not stated')+'</div><div class="note">'+esc(r.summary)+'</div><div class="note">Ref: '+esc(String(r.id).slice(0,8))+' &middot; '+esc(r.status)+' &middot; '+new Date(r.created_at).toLocaleDateString()+'</div></div>'}).join('');
+}
+document.getElementById('go').onclick=search;
+document.getElementById('apply').onclick=async function(){
+  var sl=[].slice.call(document.querySelectorAll('.sl:checked')).map(function(x){return x.value});
+  if(!sl.length){say('Select at least one service.',1);return;}
+  if(!document.getElementById('disc').checked){say('Please accept the disclaimer.',1);return;}
+  var r=await sb.from('retainers').insert({user_id:me.id,service_lines:sl,disclaimer_accepted:true});
+  if(r.error){say(r.error.message,1);return;} say('Application sent. Partnerschaft India will review it.');setTimeout(function(){location.reload()},1200);
+};
+async function loadShow(){
+  var r=await sb.from('partner_showcase').select('*').eq('user_id',me.id).maybeSingle(); var d=r.data; if(!d)return;
+  document.getElementById('dn').value=d.display_name||'';document.getElementById('web').value=d.website||'';document.getElementById('logo').value=d.logo_url||'';document.getElementById('cons').checked=!!d.consent;
+  document.getElementById('showSt').textContent='Status: '+d.status;
+}
+document.getElementById('saveShow').onclick=async function(){
+  var dn=document.getElementById('dn').value.trim(),web=document.getElementById('web').value.trim()||null,logo=document.getElementById('logo').value.trim()||null,cons=document.getElementById('cons').checked;
+  if(!dn){say('Enter the company name to display.',1);return;}
+  var row={user_id:me.id,display_name:dn,website:web,logo_url:logo,consent:cons};
+  var ex=await sb.from('partner_showcase').select('user_id').eq('user_id',me.id).maybeSingle();
+  var r=ex.data?await sb.from('partner_showcase').update(row).eq('user_id',me.id):await sb.from('partner_showcase').insert(row);
+  if(r.error){say(r.error.message.indexOf('check')>-1?'Links must start with https://':r.error.message,1);return;}
+  say(cons?'Saved. It will show after Partnerschaft India approves it.':'Consent withdrawn. Your company will not be shown.');loadShow();
+};
+init();
+</script>
+</body>
+</html>
