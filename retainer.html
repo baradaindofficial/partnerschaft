@@ -41,7 +41,7 @@ input[type=text],input[type=url],select{width:100%;box-sizing:border-box;padding
 <label class="chk"><input type="checkbox" class="sl" value="p2p_support"> P2P (purchase-to-pay) support</label>
 <label class="chk"><input type="checkbox" id="disc"> I accept the disclaimer below.</label>
 <p class="note"><strong>Disclaimer:</strong> Partnerschaft India provides retainer information and support with valid details as available for the service you choose. Partnerschaft India is not responsible for any work-related gap, loss or outcome arising from how this information or support is used. Commercial terms are agreed separately with Partnerschaft India.</p>
-<button class="btn2" id="apply">Apply for retainer access</button>
+<p class="note">Applying is free. You pay only when you choose to activate a service.</p><button class="btn2" id="apply">Apply for retainer access</button>
 </div>
 
 <div class="card" id="statusCard" hidden><h2>Your retainer status</h2><div id="statusTxt"></div></div>
@@ -58,6 +58,7 @@ input[type=text],input[type=url],select{width:100%;box-sizing:border-box;padding
 <div id="results"></div>
 </div>
 
+<div class="card" id="payCard" hidden><h2>Activate a service</h2><p class="note">Registering and applying are free. A charge applies only to a service you choose to activate. Pay using the bank details below, then enter your transaction details. Partnerschaft India will verify the payment and activate the service. Partnerschaft India may deactivate a service at any time.</p><div id="payInfo" class="note" style="white-space:pre-wrap;font-weight:600"></div><div id="payActive"></div><label for="psvc">Service</label><select id="psvc"></select><label for="pamt">Amount paid (INR)</label><input type="number" id="pamt" min="0" step="0.01"><label for="ptxn">Transaction reference</label><input type="text" id="ptxn" maxlength="80"><label for="pdate">Payment date</label><input type="date" id="pdate"><label for="pnote">Note (optional)</label><input type="text" id="pnote" maxlength="500"><button class="btn2" id="psub">Submit payment details</button><div id="plist"></div></div>
 <div class="card" id="reqCard" hidden><h2>My service requests</h2><p class="note">Raise a request under a service you are approved for, and track its status and messages here. Please do not include phone numbers or personal contact details.</p><label for="rsvc">Service</label><select id="rsvc"></select><label for="rtitle">Request title</label><input type="text" id="rtitle" maxlength="150"><label for="rdet">Details</label><textarea id="rdet" maxlength="3000" rows="3" style="width:100%;box-sizing:border-box"></textarea><button class="btn2" id="rsub">Submit request</button><div id="rlist"></div></div>
 <div class="card" id="showCard" hidden>
 <h2>Appear as a connected partner (optional)</h2>
@@ -85,8 +86,8 @@ async function init(){
   if(!ret){document.getElementById('applyCard').hidden=false;return;}
   var c=document.getElementById('statusCard');c.hidden=false;
   document.getElementById('statusTxt').innerHTML='<span class="st">'+esc(ret.status)+'</span> &middot; '+ret.service_lines.map(function(x){return '<span class="tag">'+esc(LBL[x]||x)+'</span>'}).join('')+(ret.status==='pending'?'<p class="note">Partnerschaft India will review and contact you.</p>':'');
-  if(ret.status==='approved'){initReqs();}
-  if(ret.status==='approved'&&ret.service_lines.indexOf('requirements_db')>-1){
+  if(ret.status==='approved'){showPay();initReqs();}
+  if(ret.status==='approved'&&(ret.active_services||[]).indexOf('requirements_db')>-1){
     document.getElementById('searchCard').hidden=false;
     var sv=document.getElementById('svc');['BTL Activation','In-Store Branding','POSM Printing','Vendor Identification','Vendor Onboarding','P2P Support','Back-Office Support'].forEach(function(x){var o=document.createElement('option');o.value=x;o.textContent=x;sv.appendChild(o)});
     search();
@@ -121,8 +122,9 @@ document.getElementById('saveShow').onclick=async function(){
   say(cons?'Saved. It will show after Partnerschaft India approves it.':'Consent withdrawn. Your company will not be shown.');loadShow();
 };
 async function initReqs(){
+  if(!(ret.active_services||[]).length){return;}
   document.getElementById('reqCard').hidden=false;
-  var s=document.getElementById('rsvc'); s.innerHTML=ret.service_lines.map(function(x){return '<option value="'+esc(x)+'">'+esc(LBL[x]||x)+'</option>'}).join('');
+  var s=document.getElementById('rsvc'); s.innerHTML=(ret.active_services||[]).map(function(x){return '<option value="'+esc(x)+'">'+esc(LBL[x]||x)+'</option>'}).join('');
   loadReqs();
 }
 async function loadReqs(){
@@ -149,6 +151,28 @@ document.getElementById('rlist').addEventListener('click',async function(e){
     var r=await sb.from('request_messages').insert({request_id:item.getAttribute('data-id'),sender_id:me.id,sender_role:'user',body:b});
     if(r.error){say(r.error.message,1);return;} loadThread(item);}
 });
+
+async function showPay(){
+  document.getElementById('payCard').hidden=false;
+  var act=ret.active_services||[];
+  document.getElementById('payActive').innerHTML='<p>'+ret.service_lines.map(function(x){return '<span class="tag">'+esc(LBL[x]||x)+': '+(act.indexOf(x)>-1?'Active':'Not active')+'</span>'}).join(' ')+'</p>';
+  document.getElementById('psvc').innerHTML=ret.service_lines.map(function(x){return '<option value="'+esc(x)+'">'+esc(LBL[x]||x)+'</option>'}).join('');
+  var s=await sb.from('site_settings').select('value').eq('key','payment_instructions').maybeSingle();
+  document.getElementById('payInfo').textContent=(s.data&&s.data.value)?s.data.value:'Payment details will be shared by Partnerschaft India when you opt for a service. Write to business@partnerschaft.in.';
+  loadPays();
+}
+async function loadPays(){
+  var r=await sb.from('service_payments').select('*').order('created_at',{ascending:false}); var box=document.getElementById('plist');
+  if(r.error||!r.data.length){box.innerHTML='';return;}
+  box.innerHTML='<p class="note"><strong>Your payment submissions</strong></p>'+r.data.map(function(p){return '<div class="item"><span class="tag">'+esc(LBL[p.service]||p.service)+'</span> '+esc(p.txn_ref)+' &middot; '+esc(p.paid_on)+' <span class="st">'+esc(p.status)+'</span></div>'}).join('');
+}
+document.getElementById('psub').onclick=async function(){
+  var t=document.getElementById('ptxn').value.trim(),d=document.getElementById('pdate').value;
+  if(t.length<4||!d){say('Enter the transaction reference and payment date.',1);return;}
+  var a=document.getElementById('pamt').value;
+  var r=await sb.from('service_payments').insert({user_id:me.id,service:document.getElementById('psvc').value,amount:a===''?null:Number(a),txn_ref:t,paid_on:d,note:document.getElementById('pnote').value.trim()||null});
+  if(r.error){say(r.error.message,1);return;} document.getElementById('ptxn').value='';document.getElementById('pamt').value='';document.getElementById('pnote').value='';say('Payment details submitted. We will verify and activate your service.');loadPays();
+};
 
 init();
 </script>
