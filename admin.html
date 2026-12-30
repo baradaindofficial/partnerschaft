@@ -697,7 +697,7 @@ async function inviteReg(id,btn){
   if(res.error&&res.error.context&&res.error.context.json){try{const j=await res.error.context.json();msg=j.error||msg;}catch(e){}}
   if(res.error||(res.data&&res.data.error)){ alert('Could not invite: '+(msg||res.data.error)); btn.disabled=false; btn.textContent='Approve & invite'; return; }
   alert('Invite sent to '+res.data.email+' as '+res.data.user_type+'.');
-  if(typeof loadRegs==='function'){loadRegs();}else{location.reload();}
+  loadRegistrations();
 }
 function updateRegTab(){
   const n=allRegs.filter(function(r){return r.status==='new';}).length;
