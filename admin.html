@@ -452,7 +452,7 @@ tbody tr:hover td { background:var(--gray-50); }
         <button class="btn btn-ghost" id="tabRegistrations" onclick="showTab('registrations')" style="border-radius:0;font-size:.82rem">Registrations</button><button class="btn btn-ghost" id="tabRetainers" onclick="showTab('retainers')" style="border-radius:0;font-size:.82rem">Retainers &amp; Partners</button>
       </div>
 
-      <div id="panelRetainers" style="display:none"><h3 style="margin:0 0 .6rem;font-size:1rem">Retainer applications</h3><div id="retList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Service requests (back office, P2P, requirements)</h3><div id="srList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Partner showcase (consent-based)</h3><div id="shwList" style="font-size:.85rem">Loading...</div></div>
+      <div id="panelRetainers" style="display:none"><h3 style="margin:0 0 .6rem;font-size:1rem">Retainer applications</h3><div id="retList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Payments &amp; service activation</h3><div id="payBox" style="font-size:.85rem"><label style="font-weight:600">Bank / payment instructions shown to approved retainers (type your own details here)</label><br><textarea id="payTxt" rows="4" maxlength="2000" style="width:100%;box-sizing:border-box"></textarea><br><button type="button" id="paySave">Save instructions</button> <span id="paySt"></span><div id="payAct" style="margin-top:.8rem"></div><div id="payList" style="margin-top:.8rem"></div></div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Service requests (back office, P2P, requirements)</h3><div id="srList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Partner showcase (consent-based)</h3><div id="shwList" style="font-size:.85rem">Loading...</div></div>
 <!-- Vendors tab -->
       <div id="panelVendors">
         <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap">
@@ -558,6 +558,27 @@ async function loadRetainers(){
   el2.innerHTML=s.data.length?s.data.map(function(x){return "<div style=\"border-top:1px solid #E3E9F2;padding:.6rem 0\"><strong>"+escR(x.display_name)+"</strong> &middot; "+escR(x.website||"no website")+" &middot; logo: "+escR(x.logo_url||"none")+" &middot; consent: "+(x.consent?"yes":"no")+" &middot; <b>"+escR(x.status)+"</b> <select onchange=\"setShw('"+x.user_id+"',this.value)\"><option value=\"\">Set status...</option><option>approved</option><option>rejected</option><option>pending</option></select></div>"}).join(""):"No showcase submissions yet.";
 }
 
+async function loadPay(){
+  var s=await sb.from('site_settings').select('value').eq('key','payment_instructions').maybeSingle();
+  document.getElementById('payTxt').value=(s.data&&s.data.value)||'';
+  var r=await sb.from('retainers').select('*,profiles(name,email)').eq('status','approved');
+  document.getElementById('payAct').innerHTML='<b>Service activation</b>'+((r.data||[]).map(function(x){var p=x.profiles||{};var act=x.active_services||[];return '<div style="border-top:1px solid #E3E9F2;padding:.5rem 0">'+escR(p.name)+' ('+escR(p.email)+') '+x.service_lines.map(function(sv){var on=act.indexOf(sv)>-1;return '<button type="button" class="actbtn" data-u="'+escR(x.user_id)+'" data-s="'+escR(sv)+'" data-on="'+(on?1:0)+'" style="margin-right:.3rem">'+escR(sv)+': '+(on?'Active - click to deactivate':'Inactive - click to activate')+'</button>'}).join('')+'</div>'}).join('')||'<div>No approved retainers yet.</div>');
+  var p2=await sb.from('service_payments').select('*,profiles(name,email)').order('created_at',{ascending:false});
+  document.getElementById('payList').innerHTML='<b>Payment submissions</b>'+((p2.data||[]).map(function(x){var p=x.profiles||{};return '<div style="border-top:1px solid #E3E9F2;padding:.5rem 0">'+escR(p.name)+' ('+escR(p.email)+') &middot; '+escR(x.service)+' &middot; ref '+escR(x.txn_ref)+' &middot; '+escR(x.paid_on)+' &middot; amount '+escR(x.amount==null?'-':x.amount)+' &middot; <b>'+escR(x.status)+'</b>'+(x.note?' &middot; '+escR(x.note):'')+(x.status==='submitted'?' <button type="button" class="pverify" data-id="'+escR(x.id)+'" data-u="'+escR(x.user_id)+'" data-s="'+escR(x.service)+'">Verify and activate</button> <button type="button" class="preject" data-id="'+escR(x.id)+'">Reject</button>':'')+'</div>'}).join('')||'<div>No payment submissions yet.</div>');
+}
+async function setActive(u,sv,on){
+  var r=await sb.from('retainers').select('active_services').eq('user_id',u).single(); if(r.error){alert(r.error.message);return false;}
+  var a=(r.data.active_services||[]).filter(function(x){return x!==sv}); if(on)a.push(sv);
+  var w=await sb.from('retainers').update({active_services:a}).eq('user_id',u); if(w.error){alert(w.error.message);return false;} return true;
+}
+document.getElementById('payBox').addEventListener('click',async function(e){
+  var t=e.target;
+  if(t.id==='paySave'){var w=await sb.from('site_settings').upsert({key:'payment_instructions',value:document.getElementById('payTxt').value,updated_at:new Date().toISOString()});document.getElementById('paySt').textContent=w.error?w.error.message:'Saved';return;}
+  if(t.classList.contains('actbtn')){if(await setActive(t.getAttribute('data-u'),t.getAttribute('data-s'),t.getAttribute('data-on')!=='1'))loadPay();}
+  if(t.classList.contains('pverify')){if(await setActive(t.getAttribute('data-u'),t.getAttribute('data-s'),true)){var w2=await sb.from('service_payments').update({status:'verified'}).eq('id',t.getAttribute('data-id'));if(w2.error)alert(w2.error.message);loadPay();}}
+  if(t.classList.contains('preject')){var w3=await sb.from('service_payments').update({status:'rejected'}).eq('id',t.getAttribute('data-id'));if(w3.error)alert(w3.error.message);loadPay();}
+});
+
 var SRS=['submitted','in_review','in_progress','completed','closed'];
 async function loadSR(){
   var r=await sb.from('service_requests').select('*,profiles(name,email,company)').order('created_at',{ascending:false}); var el=document.getElementById('srList');
@@ -580,7 +601,7 @@ document.getElementById('srList').addEventListener('click',async function(e){
 });
 async function setRet(id,s){if(!s)return;var r=await sb.from("retainers").update({status:s}).eq("user_id",id);if(r.error)alert(r.error.message);loadRetainers();}
 async function setShw(id,s){if(!s)return;var r=await sb.from("partner_showcase").update({status:s}).eq("user_id",id);if(r.error)alert(r.error.message);loadRetainers();}
-function showTab(t){ if(t==="retainers"){ loadRetainers(); loadSR(); }
+function showTab(t){ if(t==="retainers"){ loadRetainers(); loadSR(); loadPay(); }
   const map={vendors:['panelVendors','tabVendors'],clients:['panelClients','tabClients'],requirements:['panelReqs','tabReqs'],registrations:['panelRegistrations','tabRegistrations'],retainers:['panelRetainers','tabRetainers']};
   Object.keys(map).forEach(function(x){
     const p=document.getElementById(map[x][0]), btn=document.getElementById(map[x][1]);
