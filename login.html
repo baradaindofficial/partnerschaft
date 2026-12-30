@@ -494,7 +494,7 @@ function showAlert(id,msg,type='error'){
     if(p?.user_type==='vendor') window.location.href='vendor.html';
     else if(p?.user_type==='client') window.location.href='client.html';
     else if(data.user.email===ADMIN_EMAIL) window.location.href='admin.html';
-    else window.location.href='vendor.html';
+    else { await sb.auth.signOut(); showAlert('loginAlert','This account is not registered with Partnerschaft India. Please register first, or contact business@partnerschaft.in.'); btn.textContent='Sign In'; btn.disabled=false; }
   });
 })();
 </script>
