@@ -29,5 +29,10 @@ function msg(t,ok){const m=document.getElementById('msg');if(!m)return;m.textCon
 async function init(){const {data,error}=await sb.from('requirements').select('id,services,locations,timeline,description,status,created_at').eq('assigned_vendor',U.id).order('created_at',{ascending:false});
 const l=document.getElementById('list');if(error){l.innerHTML='';msg('Could not load: '+error.message);return}
 if(!data.length){l.innerHTML='<div class="card"><p class="muted">No requirements are assigned to you yet. Once your profile is approved, matching requirements will appear here.</p></div>';return}
-l.innerHTML=data.map(r=>'<div class="item"><span class="pill">'+esc(r.status.replace(/_/g,' '))+'</span><p><b>'+esc((r.services||[]).join(', '))+'</b></p><p class="muted">'+esc(r.locations)+(r.timeline?' · '+esc(r.timeline):'')+'</p><p>'+esc(r.description)+'</p></div>').join('')}
-</script></body></html>
+l.innerHTML=data.map(r=>'<div class="item"><span class="pill">'+esc(r.status.replace(/_/g,' '))+'</span><p><b>'+esc((r.services||[]).join(', '))+'</b></p><p class="muted">'+esc(r.locations)+(r.timeline?' · '+esc(r.timeline):'')+'</p><p>'+esc(r.description)+'</p><p class="resp" data-id="'+esc(r.id)+'"><button type="button" class="ri" data-r="interested">Interested</button> <button type="button" class="ri" data-r="declined">Not interested</button> <span class="rs muted"></span></p></div>').join('');loadResp()}
+<script>
+async function loadResp(){var r=await sb.from('requirement_responses').select('requirement_id,response').eq('vendor_id',U.id);(r.data||[]).forEach(function(x){var p=document.querySelector('.resp[data-id="'+x.requirement_id+'"]');if(p)p.querySelector('.rs').textContent='Your response: '+x.response})}
+document.addEventListener('click',async function(e){var b=e.target.closest('.ri');if(!b)return;var p=b.closest('.resp');
+var w=await sb.from('requirement_responses').upsert({requirement_id:p.getAttribute('data-id'),vendor_id:U.id,response:b.getAttribute('data-r')});
+p.querySelector('.rs').textContent=w.error?'Could not save: '+w.error.message:'Your response: '+b.getAttribute('data-r')});
+</script></script></body></html>
