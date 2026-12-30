@@ -449,10 +449,11 @@ tbody tr:hover td { background:var(--gray-50); }
         <button class="btn btn-ghost" id="tabVendors" onclick="showTab('vendors')" style="border-radius:0;border-bottom:2px solid var(--navy);margin-bottom:-2px;color:var(--navy);font-weight:700;font-size:.82rem">Vendors</button>
         <button class="btn btn-ghost" id="tabClients" onclick="showTab('clients')" style="border-radius:0;font-size:.82rem">Clients</button>
         <button class="btn btn-ghost" id="tabReqs" onclick="showTab('requirements')" style="border-radius:0;font-size:.82rem">Requirements</button>
-        <button class="btn btn-ghost" id="tabRegistrations" onclick="showTab('registrations')" style="border-radius:0;font-size:.82rem">Registrations</button>
+        <button class="btn btn-ghost" id="tabRegistrations" onclick="showTab('registrations')" style="border-radius:0;font-size:.82rem">Registrations</button><button class="btn btn-ghost" id="tabRetainers" onclick="showTab('retainers')" style="border-radius:0;font-size:.82rem">Retainers &amp; Partners</button>
       </div>
 
-      <!-- Vendors tab -->
+      <div id="panelRetainers" style="display:none"><h3 style="margin:0 0 .6rem;font-size:1rem">Retainer applications</h3><div id="retList" style="font-size:.85rem">Loading...</div><h3 style="margin:1.4rem 0 .6rem;font-size:1rem">Partner showcase (consent-based)</h3><div id="shwList" style="font-size:.85rem">Loading...</div></div>
+<!-- Vendors tab -->
       <div id="panelVendors">
         <div style="display:flex;gap:.6rem;margin-bottom:1rem;flex-wrap:wrap">
           <select id="filterStatus" onchange="filterVendors()" style="border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:.45rem .7rem;font-family:var(--fb);font-size:.8rem">
@@ -545,8 +546,20 @@ if(st){ st.style.display='block'; st.addEventListener('click',()=>document.getEl
 let allVendors=[], allClients=[], allReqs=[];
 let activeVendorId=null, activeReqId=null;
 
-function showTab(t){
-  const map={vendors:['panelVendors','tabVendors'],clients:['panelClients','tabClients'],requirements:['panelReqs','tabReqs'],registrations:['panelRegistrations','tabRegistrations']};
+
+function escR(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}
+async function loadRetainers(){
+  var r=await sb.from("retainers").select("*,profiles(name,email,company,user_type)").order("created_at",{ascending:false});
+  var el=document.getElementById("retList"); if(r.error){el.textContent=r.error.message;return;}
+  el.innerHTML=r.data.length?r.data.map(function(x){var p=x.profiles||{};return "<div style=\"border-top:1px solid #E3E9F2;padding:.6rem 0\"><strong>"+escR(p.name)+"</strong> ("+escR(p.user_type)+") "+escR(p.company||"")+" &middot; "+escR(p.email)+"<br>"+x.service_lines.map(escR).join(", ")+" &middot; <b>"+escR(x.status)+"</b> <select onchange=\"setRet('"+x.user_id+"',this.value)\"><option value=\"\">Set status...</option><option>approved</option><option>rejected</option><option>pending</option><option>inactive</option></select></div>"}).join(""):"No applications yet.";
+  var s=await sb.from("partner_showcase").select("*,profiles(email)").order("created_at",{ascending:false});
+  var el2=document.getElementById("shwList"); if(s.error){el2.textContent=s.error.message;return;}
+  el2.innerHTML=s.data.length?s.data.map(function(x){return "<div style=\"border-top:1px solid #E3E9F2;padding:.6rem 0\"><strong>"+escR(x.display_name)+"</strong> &middot; "+escR(x.website||"no website")+" &middot; logo: "+escR(x.logo_url||"none")+" &middot; consent: "+(x.consent?"yes":"no")+" &middot; <b>"+escR(x.status)+"</b> <select onchange=\"setShw('"+x.user_id+"',this.value)\"><option value=\"\">Set status...</option><option>approved</option><option>rejected</option><option>pending</option></select></div>"}).join(""):"No showcase submissions yet.";
+}
+async function setRet(id,s){if(!s)return;var r=await sb.from("retainers").update({status:s}).eq("user_id",id);if(r.error)alert(r.error.message);loadRetainers();}
+async function setShw(id,s){if(!s)return;var r=await sb.from("partner_showcase").update({status:s}).eq("user_id",id);if(r.error)alert(r.error.message);loadRetainers();}
+function showTab(t){ if(t==="retainers") loadRetainers();
+  const map={vendors:['panelVendors','tabVendors'],clients:['panelClients','tabClients'],requirements:['panelReqs','tabReqs'],registrations:['panelRegistrations','tabRegistrations'],retainers:['panelRetainers','tabRetainers']};
   Object.keys(map).forEach(function(x){
     const p=document.getElementById(map[x][0]), btn=document.getElementById(map[x][1]);
     if(p) p.style.display=x===t?'':'none';
