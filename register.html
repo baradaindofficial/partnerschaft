@@ -1261,5 +1261,38 @@ function showErr(id, msg) { const el = document.getElementById(id); el.textConte
 function hideErr(id) { const el = document.getElementById(id); el.textContent = ''; el.classList.remove('show'); }
 function showHint(id, msg) { document.getElementById(id).textContent = msg; }
 </script>
+<script>/*intl-registration*/
+(function(){
+var COUNTRIES=['India','United Arab Emirates','Saudi Arabia','Qatar','Oman','Kuwait','Bahrain','Singapore','Malaysia','Indonesia','Thailand','Vietnam','Philippines','Bangladesh','Sri Lanka','Nepal','Bhutan','Maldives','Pakistan','China','Hong Kong','Japan','South Korea','Taiwan','Australia','New Zealand','United Kingdom','Ireland','Germany','France','Netherlands','Belgium','Italy','Spain','Switzerland','Sweden','Denmark','Norway','Finland','Poland','Turkey','Egypt','Kenya','Nigeria','South Africa','United States','Canada','Mexico','Brazil','Other'];
+function $(i){return document.getElementById(i)}
+function mk(p){
+  var st=$(p+'-state'); if(!st) return; var row=st.closest('.field-row'); if(!row||$(p+'-country')) return;
+  var d=document.createElement('div'); d.className='field-row';
+  d.innerHTML='<div class="field"><label>Country <span>*</span></label><select id="'+p+'-country">'+COUNTRIES.map(function(x){return '<option>'+x+'</option>'}).join('')+'</select></div><div class="field"></div>';
+  row.parentNode.insertBefore(d,row);
+  var note=document.createElement('div'); note.id=p+'-intl-note'; note.style.cssText='display:none;margin:.2rem 0 1rem;padding:.8rem 1rem;border:1.5px solid #A8BAEA;background:#EEF4FF;border-radius:10px;font-size:.84rem;line-height:1.6;color:#0D183D';
+  note.innerHTML='<strong>International registration.</strong> Overseas businesses are reviewed manually before approval. Please provide your Tax / VAT ID and company registration number below. We may ask for a certificate of incorporation, a tax certificate, authorised signatory ID and a business email on your company domain, and we reserve the right to decline any registration. Commercial terms and payment currency are agreed in writing.';
+  d.parentNode.insertBefore(note,d.nextSibling);
+  $(p+'-country').addEventListener('change',function(){apply(p)});
+}
+function lab(id,text,ph){var e=$(id); if(!e) return; var f=e.closest('.field'); var l=f&&f.querySelector('label'); if(l) l.innerHTML=text; if(ph!=null) e.placeholder=ph; e.removeAttribute('maxlength');}
+function apply(p){
+  var cty=$(p+'-country').value, intl=cty!=='India', st=$(p+'-state'), sf=st.closest('.field');
+  var opt=st.querySelector('option[data-intl]'); if(!opt){opt=document.createElement('option'); opt.setAttribute('data-intl','1'); st.appendChild(opt);}
+  if(intl){opt.value='International - '+cty; opt.textContent=opt.value; st.value=opt.value; sf.style.display='none';} else {st.value=''; sf.style.display='';}
+  $(p+'-intl-note').style.display=intl?'block':'none';
+  var pin=$(p+'-pin'); if(pin){pin.closest('.field').style.display=intl?'none':''}
+  var m=$(p+'-mobile'); if(m) m.placeholder=intl?'+country code and number':'+91 XXXXX XXXXX';
+  if(intl){ lab(p+'-gst','Tax / VAT ID <span>*</span>','VAT / EIN / TRN / UEN etc.'); lab(p+'-pan','Company registration no. <span>*</span>','Registration / incorporation number'); var cin=$(p+'-cin'); if(cin) cin.closest('.field').style.display='none'; }
+  else { lab(p+'-gst','GST Number','GSTIN'); $(p+'-gst').maxLength=15; lab(p+'-pan','PAN','PAN Number'); $(p+'-pan').maxLength=10; var c2=$(p+'-cin'); if(c2) c2.closest('.field').style.display=''; }
+}
+function addCats(sel,list){var g=document.querySelector(sel); if(!g||g.getAttribute('data-more')) return; g.setAttribute('data-more','1'); var w=document.createElement('div'); w.className='checkbox-group'; w.style.marginTop='.75rem'; w.innerHTML=list.map(function(x){return '<label class="checkbox-item"><input type="checkbox" value="'+x+'">'+x+'</label>'}).join(''); g.appendChild(w);}
+var MORE=['Civil, Interior & Electrical Fitout','Warehousing & Fulfilment','Transport & Fleet','BPO / Back-office Outsourcing'];
+addCats('#v-services-cg',MORE); addCats('#c-vendor-types-cg',MORE);
+mk('v'); mk('c');
+var o2=window.vNext2; window.vNext2=function(){ var cv=$('v-country'); if(cv&&cv.value!=='India'){ var gv=$('v-gst'),pv=$('v-pan'); if(!gv.value.trim()||!pv.value.trim()){ showErr('v-err2','Tax / VAT ID and company registration number are required for international vendors.'); return; } } return o2.apply(this,arguments); };
+var o1=window.cNext1; window.cNext1=function(){ var cc=$('c-country'); if(cc&&cc.value!=='India'){ var gc=$('c-gst'),pc=$('c-pan'); if(!gc.value.trim()||!pc.value.trim()){ showErr('c-err1','Tax / VAT ID and company registration number are required for international companies.'); return; } } return o1.apply(this,arguments); };
+})();
+</script>
 </body>
 </html>
