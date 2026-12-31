@@ -57,6 +57,7 @@ button:disabled{opacity:.6;cursor:wait}
 <script>
 var sb = window.supabase.createClient('https://yweptajaixijlyrwdaem.supabase.co','sb_publishable_165f2WtCBg_zM0GcxG__-w_I4ci7Jx-');
 function show(id,cls,txt){var e=document.getElementById(id);e.className='msg '+cls;e.textContent=txt;}
+if(/type=(invite|signup|recovery)/.test(location.hash+location.search)){document.getElementById('v1').style.display='none';document.getElementById('v2').style.display='block';}
 sb.auth.onAuthStateChange(function(ev){ if(ev==='PASSWORD_RECOVERY'){document.getElementById('v1').style.display='none';document.getElementById('v2').style.display='block';} });
 document.getElementById('f1').addEventListener('submit',async function(e){
   e.preventDefault();
