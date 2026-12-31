@@ -19,11 +19,17 @@ input:focus,textarea:focus{outline:none;border-color:#0B5ED7}.chk{display:flex;f
 </style></head><body>
 <div class="bar"><a href="/"><img src="/assets/logo-stacked.png" alt="Partnerschaft India"></a><nav><a href="/client">Dashboard</a><a href="/client-submit" class="on">Submit Requirement</a><a href="/client-track" class="">Track Requirements</a><button onclick="out()">Sign Out</button></nav></div>
 <main><h1>Submit a Requirement</h1><div class="card"><form id="f">
-<label>Services needed</label><div class="chk" id="svc"></div>
-<label for="loc">Locations (cities / states)</label><input id="loc" required maxlength="300" placeholder="e.g. Bengaluru, Kerala">
-<label for="bud">Budget range (optional)</label><input id="bud" maxlength="120">
-<label for="tl">Timeline (optional)</label><input id="tl" maxlength="120" placeholder="e.g. Start in January, 3 months">
-<label for="desc">Describe your requirement</label><textarea id="desc" rows="5" required maxlength="3000"></textarea>
+<label for="grp">1. Category <span style="color:#B91C1C">*</span></label><select id="grp" required><option value="">Select a category</option></select>
+<label>2. Services needed within the category <span style="color:#B91C1C">*</span></label><div class="chk" id="svc"><span style="font-size:.85rem;color:#64748B">Choose a category first.</span></div>
+<label for="scope">3. Scope of work <span style="color:#B91C1C">*</span></label><textarea id="scope" rows="4" required maxlength="1000" placeholder="What exactly needs to be done? Describe the work, the outcome you expect and any constraints (min. 40 characters)."></textarea>
+<label for="qty">4. Quantity / volume / size <span style="color:#B91C1C">*</span></label><input id="qty" required maxlength="120" placeholder="e.g. 120 outlets, 5,000 sq ft, 40 staff, 200 trips a month">
+<label for="specs">5. Specifications (materials, sizes, brand standards, service levels)</label><textarea id="specs" rows="3" maxlength="600" placeholder="e.g. 3mm ACP with LED backlit lettering, 8x4 ft; shift 9am-6pm; 98% attendance SLA"></textarea>
+<label for="loc">6. Locations and number of sites <span style="color:#B91C1C">*</span></label><input id="loc" required maxlength="300" placeholder="e.g. Bengaluru (12 stores), Kochi (4 stores), Kerala">
+<label for="start">7. Expected start date</label><input id="start" maxlength="60" placeholder="e.g. 15 January 2027 or Immediate">
+<label for="dur">8. Duration / frequency</label><input id="dur" maxlength="120" placeholder="e.g. One-time, monthly for 12 months">
+<label for="bud">9. Budget range (optional)</label><input id="bud" maxlength="120" placeholder="e.g. INR 3-4 lakh, or per unit target">
+<label for="deliv">10. Deliverables and acceptance criteria</label><textarea id="deliv" rows="3" maxlength="500" placeholder="What does done look like? Reports, photos, sign-off, testing, warranty."></textarea>
+<label for="comp">11. Vendor documents / compliance required</label><input id="comp" maxlength="150" placeholder="e.g. GST registration, PF/ESI, insurance, safety certificates, references">
 <p id="priv-note" style="font-size:.82rem;color:#475569;line-height:1.55;margin:.4rem 0 0">Privacy: a short summary of your requirement (service, location, budget, timeline and description) may be shown, without your name or contact details, to approved Partnerschaft retainer members. Please do not put names, phone numbers or emails in the description.</p><button class="btn" type="submit">Submit requirement</button><div id="msg" class="msg"></div></form></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -32,12 +38,15 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','
 async function out(){await sb.auth.signOut();location.href='/login'}
 function msg(t,ok){const m=document.getElementById('msg');if(!m)return;m.textContent=t;m.className='msg '+(ok?'ok':'er');m.style.display='block'}
 (async()=>{const {data:{user}}=await sb.auth.getUser();if(!user){location.href='/login';return}window.U=user;if(window.init)init()})();
-const S=['Retail BTL & Activations','Vendor Operations','Printing & Branding','Digital Enablement','Other'];
-document.getElementById('svc').innerHTML=S.map(s=>'<label><input type="checkbox" value="'+esc(s)+'">'+esc(s)+'</label>').join('');
+const G={'Retail Branding & Signage':['Signage','Digital Branding (Flex/Vinyl/Fabric)','Acrylic & 3D Props','OOH','Paper POSM','Shop-in-Shop / Display'],'Retail Fitout, Fixtures & Interiors':['Furniture & Fixture','Shop-in-Shop / Display','Civil, Interior & Electrical Fitout'],'Housekeeping & Facility Services':['Housekeeping Agency','Housekeeping Consumables','Facility Management','Security Agency','Office Supplies & Pantry'],'Manpower & Staffing':['Manpower / Staffing','Merchandising','HR & Payroll Services','Training & Development'],'Logistics, Warehousing & Transport':['Carting & Retail Logistics','Warehousing & Fulfilment','Transport & Fleet'],'BTL, Events & Marketing':['Event Agency','ATL Agency','Social Media Agency','Digital Marketing Agency','Photography & Videography','Branded Merchandise','Corporate Gifting','Graphic Design & Branding'],'Printing, Packaging & Uniforms':['Paper POSM','Packaging Design & Production','Office Stationery','Uniforms & Workwear'],'Outsourcing & Back Office':['BPO / Back-office Outsourcing','Financial Services','Legal & Compliance','HR & Payroll Services'],'IT & Digital':['IT Hardware & Peripherals','Software & SaaS','Digital Marketing Agency'],'Other (describe in scope)':['Other']};
+const grp=document.getElementById('grp');grp.innerHTML+=Object.keys(G).map(g=>'<option>'+esc(g)+'</option>').join('');
+grp.addEventListener('change',()=>{const L=G[grp.value]||[];document.getElementById('svc').innerHTML=L.length?L.map(s=>'<label><input type="checkbox" value="'+esc(s)+'">'+esc(s)+'</label>').join(''):'<span style="font-size:.85rem;color:#64748B">Choose a category first.</span>'});
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
 const services=[...document.querySelectorAll('#svc input:checked')].map(x=>x.value);
-if(!services.length){msg('Please choose at least one service.');return}
-const {error}=await sb.from('requirements').insert({client_id:U.id,services,locations:loc.value.trim(),budget:bud.value.trim()||null,timeline:tl.value.trim()||null,description:desc.value.trim()});
+if(!grp.value){msg('Please choose a category.');return}
+if(!services.length){msg('Please choose at least one service within the category.');return}
+if(scope.value.trim().length<40){msg('Please describe the scope of work in at least 40 characters so vendors can quote accurately.');return}
+const {error}=await sb.from('requirements').insert({client_id:U.id,services,locations:loc.value.trim(),budget:bud.value.trim()||null,timeline:([start.value.trim(),dur.value.trim()].filter(Boolean).join(' | ')||null),description:['Category: '+grp.value,'Scope: '+scope.value.trim(),'Quantity: '+qty.value.trim(),specs.value.trim()?'Specifications: '+specs.value.trim():'',deliv.value.trim()?'Deliverables: '+deliv.value.trim():'',comp.value.trim()?'Vendor compliance: '+comp.value.trim():''].filter(Boolean).join('\n')});
 if(error){msg('Could not submit: '+error.message);return}
-msg('Submitted. Our team will review it and get back to you.',true);e.target.reset()});
+msg('Submitted. Our team will review it and get back to you.',true);e.target.reset();document.getElementById('svc').innerHTML='<span style="font-size:.85rem;color:#64748B">Choose a category first.</span>'});
 </script></body></html>
