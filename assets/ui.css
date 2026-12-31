@@ -93,3 +93,6 @@ nav.sidebar-nav{background:transparent!important;border:0!important;box-shadow:n
 .sidebar-logo img{background:#fff;padding:.4rem .7rem;border-radius:8px;height:46px}
 .dash-main{min-width:0}
 .dash-body,.dash-topbar{max-width:100%}
+/*logo-card*/
+.auth-brand-logo{padding:16px 26px!important;border-radius:14px!important;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.auth-brand-logo img{height:76px!important}
