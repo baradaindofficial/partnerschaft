@@ -87,3 +87,9 @@ nav a,nav button,.btn,button,[type=submit]{min-height:40px}
 @media(max-width:700px){.bar{position:static}.bar nav,.bar>div{order:3;width:100%;margin-left:0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-top:1px solid #E3E8F0;padding-top:.3rem}}
 /*portal-bar2*/
 @media(max-width:700px){.bar nav,.bar>div{flex-wrap:nowrap!important;justify-content:flex-start}.bar nav>*,.bar>div>*{flex:none}}
+/*sidebar-nav-fix*/
+nav.sidebar-nav{background:transparent!important;border:0!important;box-shadow:none!important;max-height:none!important;position:static!important}
+.dash-sidebar{background:var(--navy,#0D183D)!important}
+.sidebar-logo img{background:#fff;padding:.4rem .7rem;border-radius:8px;height:46px}
+.dash-main{min-width:0}
+.dash-body,.dash-topbar{max-width:100%}
