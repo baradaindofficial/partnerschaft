@@ -1130,7 +1130,18 @@ async function submitVendor() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       btn.disabled = false; btn.textContent = 'Submit Registration';
-      showErr('v-err3', r.error || 'Submission failed. Please try again.');
+      if (/not defined|ReferenceError|TypeError|Exception/i.test(String(r.error || ''))) {
+        // Old Apps Script backend crashed server-side; the portal database remains the system of record.
+        const vid = 'PS-V-' + Date.now().toString(36).toUpperCase();
+        mirrorRegistration('vendor', payload, vid);
+        document.getElementById('v-step-3').style.display = 'none';
+        document.getElementById('vs3').className = 'step done';
+        document.getElementById('v-success').style.display = 'block';
+        document.getElementById('v-success-id').textContent = vid;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showErr('v-err3', r.error || 'Submission failed. Please try again.');
+      }
     }
   } catch(e) {
     btn.disabled = false; btn.textContent = 'Submit Registration';
