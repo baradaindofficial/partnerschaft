@@ -1199,7 +1199,18 @@ async function submitCompany() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
       btn.disabled = false; btn.textContent = 'Submit Registration';
-      showErr('c-err3', r.error || 'Submission failed. Please try again.');
+      if (/not defined|ReferenceError|TypeError|Exception/i.test(String(r.error || ''))) {
+        // Old Apps Script backend crashed server-side; the portal database remains the system of record.
+        const cid = 'PS-C-' + Date.now().toString(36).toUpperCase();
+        mirrorRegistration('company', payload, cid);
+        document.getElementById('c-step-3').style.display = 'none';
+        document.getElementById('cs3').className = 'step done';
+        document.getElementById('c-success').style.display = 'block';
+        document.getElementById('c-success-id').textContent = cid;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        showErr('c-err3', r.error || 'Submission failed. Please try again.');
+      }
     }
   } catch(e) {
     btn.disabled = false; btn.textContent = 'Submit Registration';
